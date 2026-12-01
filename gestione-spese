@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spese Familiari — 1ª e 2ª Metà Mese</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-light: #e0eefb;
+      --accent: #ea580c;
+      --accent-light: #fff7ed;
+      --success: #15803d;
+      --success-light: #dcfce7;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    header .subtitle {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input, select, button {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    header input, header select {
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+
+    button:hover { opacity: 0.92; }
+    button.secondary {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    button.btn-dark {
+      background: var(--primary);
+      color: #fff;
+    }
+    button.btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .pos { color: var(--success); }
+    .neg { color: var(--danger); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge.warn {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .badge.ok {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge.done {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1 1 150px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .split-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .split-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .person-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .person-card.family {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .help-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Spese Familiari — Gestione Bimensile</h1>
+      <div class="subtitle">1ª metà (dal 15) • 2ª metà (dal 27) • Storico mensile, divisione &amp; rimanenza famiglia</div>
+    </div>
+    <div class="toolbar">
+      <label style="font-size:0.85rem;">Mese di riferimento:</label>
+      <input type="month" id="monthPicker" value="2027-01" />
+      <button type="button" class="secondary" onclick="exportData()">Esporta JSON</button>
+      <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Importa JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="dashboard">1. Residuo Mese &amp; Variabili</button>
+      <button class="tab-btn" data-tab="config">2. Configurazione Entrate, Rate &amp; Spese</button>
+      <button class="tab-btn" data-tab="installments">3. Stato Rate Acquisti</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD & VARIABILI MENSILI -->
+    <section id="dashboard" class="tab-panel active">
+      <div class="grid-3" id="topKpis"></div>
+
+      <div class="grid-2">
+        <!-- PRIMA META -->
+        <div class="card">
+          <h2>Prima Metà Mese (dal 15) — Fabio + Assegno Unico</h2>
+          <div id="half1Summary"></div>
+          <h3 style="margin-top:16px;">Inserisci importi spese fisse variabili (1ª metà)</h3>
+          <div id="varInputsHalf1"></div>
+          <div class="split-box" id="splitHalf1"></div>
+        </div>
+
+        <!-- SECONDA META -->
+        <div class="card">
+          <h2>Seconda Metà Mese (dal 27) — ROSARIA</h2>
+          <div id="half2Summary"></div>
+          <h3 style="margin-top:16px;">Inserisci importi spese fisse variabili (2ª metà)</h3>
+          <div id="varInputsHalf2"></div>
+          <div class="split-box" id="splitHalf2"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Dettaglio uscite considerate nel mese selezionato</h3>
+        <div id="monthExpensesDetail"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONFIGURAZIONE -->
+    <section id="config" class="tab-panel">
+      <div class="grid-2">
+        <!-- COLONNA SINISTRA: ENTRATE DEL MESE (STORICO) + ALTRE ENTRATE -->
+        <div class="card">
+          <h2>Entrate del Mese: <span id="incomeMonthLabel">2027-01</span></h2>
+          <p class="help-text">Ogni salvataggio viene archiviato <strong>solo per il mese selezionato</strong> nello storico: se un mese prendi 1.800 €, gli altri mesi mantengono il loro importo salvato.</p>
+          <div class="form-row">
+            <div class="field">
+              <label>Stipendio Fabio (1ª metà, €)</label>
+              <input type="number" step="0.01" id="incFabio" />
+            </div>
+            <div class="field">
+              <label>Assegno Unico (1ª metà, €)</label>
+              <input type="number" step="0.01" id="incAssegno" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Stipendio Rosaria (2ª metà, €)</label>
+              <input type="number" step="0.01" id="incRosaria" />
+            </div>
+            <div class="field">
+              <label>Altre entrate ricorrenti (2ª metà, €)</label>
+              <input type="number" step="0.01" id="incAltro" />
+            </div>
+          </div>
+          <button type="button" class="btn-dark" onclick="saveMonthIncome()">Salva Entrate del Mese</button>
+
+          <div style="margin-top:16px;">
+            <strong>Storico Entrate Salvate per Mese</strong>
+            <div id="incomeHistoryTable"></div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;" />
+
+          <h3>Altre Entrate (Tredicesima, Rimborsi, Bonus, etc.)</h3>
+          <p class="help-text">Aggiungi entrate extra legate a un mese specifico oppure sempre valide.</p>
+          <div class="form-row">
+            <div class="field">
+              <label>Descrizione (es. Tredicesima, Rimborso)</label>
+              <input type="text" id="extraIncDesc" placeholder="Es. Tredicesima" />
+            </div>
+            <div class="field">
+              <label>Importo (€)</label>
+              <input type="number" step="0.01" id="extraIncAmount" placeholder="1200.00" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>Validità</label>
+              <select id="extraIncScope">
+                <option value="month">Solo mese selezionato</option>
+                <option value="always">Ogni mese</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Metà mese</label>
+              <select id="extraIncHalf">
+                <option value="1">1ª Metà (dal 15)</option>
+                <option value="2">2ª Metà (dal 27)</option>
+              </select>
+            </div>
+            <button type="button" class="btn-dark" onclick="addExtraIncome()">+ Aggiungi Entrata</button>
+          </div>
+          <div id="extraIncomeTable"></div>
+        </div>
+
+        <!-- COLONNA DESTRA: DIVISIONE PERCENTUALE O IMPORTI MANUALI + RIMANENZA FAMIGLIA -->
+        <div class="card">
+          <h2>Divisione Residuo Pulito &amp; Rimanenza Famiglia</h2>
+          <p class="help-text">Scegli se dividere in <strong>percentuale</strong> oppure <strong>inserendo manualmente gli importi</strong> (es. 450 € a te e 850 € a Rosaria). L'eventuale eccedenza viene evidenziata come <strong>Rimanenza utile per la famiglia</strong>.</p>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Modalità di divisione</label>
+              <select id="splitMode" onchange="toggleSplitModeFields()">
+                <option value="percent">Percentuale (%)</option>
+                <option value="fixed">Importi manuali (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="splitPercentFields" class="form-row">
+            <div class="field">
+              <label>Quota Fabio (%)</label>
+              <input type="number" min="0" max="100" step="0.1" id="splitFabioPct" />
+            </div>
+            <div class="field">
+              <label>Quota Rosaria (%)</label>
+              <input type="number" min="0" max="100" step="0.1" id="splitRosariaPct" />
+            </div>
+          </div>
+
+          <div id="splitFixedFields" class="form-row" style="display:none;">
+            <div class="field">
+              <label>Importo per Fabio (€)</label>
+              <input type="number" min="0" step="0.01" id="splitFabioAmt" placeholder="450.00" />
+            </div>
+            <div class="field">
+              <label>Importo per Rosaria (€)</label>
+              <input type="number" min="0" step="0.01" id="splitRosariaAmt" placeholder="850.00" />
+            </div>
+          </div>
+
+          <button type="button" class="btn-dark" onclick="saveSplitConfig()">Salva Divisione</button>
+
+          <div class="split-box" style="margin-top:18px;">
+            <strong>Esempio / Anteprima sul mese selezionato</strong>
+            <div id="configSplitPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Spese Fisse a Importo Variabile (Mensili o Bimestrali)</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Nome spesa (es. Octopus, Telecom, Luce)</label>
+            <input type="text" id="varName" placeholder="Es. Octopus" />
+          </div>
+          <div class="field">
+            <label>Frequenza</label>
+            <select id="varFreq">
+              <option value="monthly">Mensile</option>
+              <option value="bimonthly">Bimestrale</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mese di avvio (per bimestrale)</label>
+            <input type="month" id="varStartMonth" value="2027-01" />
+          </div>
+          <div class="field">
+            <label>Metà mese</label>
+            <select id="varHalf">
+              <option value="1">1ª Metà (dal 15)</option>
+              <option value="2">2ª Metà (dal 27)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-dark" onclick="addVariableExpense()">+ Aggiungi</button>
+        </div>
+        <div id="varListTable"></div>
+      </div>
+
+      <div class="card">
+        <h2>Rate Fisse (Prestiti, Auto, Abbonamenti fissi)</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Descrizione</label>
+            <input type="text" id="fixedName" placeholder="Es. Prestito / Rata auto" />
+          </div>
+          <div class="field">
+            <label>Importo rata (€)</label>
+            <input type="number" step="0.01" id="fixedAmount" placeholder="203.00" />
+          </div>
+          <div class="field">
+            <label>Metà mese</label>
+            <select id="fixedHalf">
+              <option value="2">2ª Metà (dal 27)</option>
+              <option value="1">1ª Metà (dal 15)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-dark" onclick="addFixedExpense()">+ Aggiungi Rata Fissa</button>
+        </div>
+        <div id="fixedListTable"></div>
+      </div>
+
+      <div class="card">
+        <h2>Acquisti a Rate (con Rata di Partenza e Contatore)</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>Oggetto / Acquisto</label>
+            <input type="text" id="instName" placeholder="Es. Asciugatrice / PC" />
+          </div>
+          <div class="field">
+            <label>Importo singola rata (€)</label>
+            <input type="number" step="0.01" id="instAmount" placeholder="19.74" />
+          </div>
+          <div class="field">
+            <label>Numero totale rate</label>
+            <input type="number" min="1" step="1" id="instTotal" placeholder="24" />
+          </div>
+          <div class="field">
+            <label>Rata di partenza (es. 1, 4, 16)</label>
+            <input type="number" min="1" step="1" id="instStartInstallment" value="1" />
+          </div>
+          <div class="field">
+            <label>Mese della rata di partenza</label>
+            <input type="month" id="instStartMonth" value="2027-01" />
+          </div>
+          <div class="field">
+            <label>Metà mese</label>
+            <select id="instHalf">
+              <option value="2">2ª Metà (dal 27)</option>
+              <option value="1">1ª Metà (dal 15)</option>
+            </select>
+          </div>
+          <button type="button" class="btn-dark" onclick="addInstallment()">+ Aggiungi Acquisto</button>
+        </div>
+        <div id="instConfigTable"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STATO RATE -->
+    <section id="installments" class="tab-panel">
+      <div class="card">
+        <h2>Situazione Rate per il mese selezionato</h2>
+        <p class="help-text">Calcola automaticamente a quale rata ti trovi partendo dalla rata iniziale impostata nel mese di avvio.</p>
+        <div id="installmentsStatusTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "famiglia_spese_bimensili_v4";
+
+    const defaultState = {
+      // Storico entrate per singolo mese "YYYY-MM": { fabio, assegno, rosaria, altro }
+      monthlyIncomeHistory: {
+        "2027-01": { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 }
+      },
+      extraIncomes: [],
+      split: {
+        mode: "percent",
+        fabioPct: 50,
+        rosariaPct: 50,
+        fabioAmt: 450,
+        rosariaAmt: 850
+      },
+      variableExpenses: [
+        { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2027-01", half: 1 },
+        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2027-01", half: 2 },
+        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2027-01", half: 1 }
+      ],
+      fixedExpenses: [
+        { id: "f1", name: "Prestito", amount: 203.00, half: 2 }
+      ],
+      installments: [
+        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2027-01", half: 2 },
+        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2027-01", half: 2 },
+        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2027-01", half: 2 },
+        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2027-01", half: 2 }
+      ],
+      monthlyVariableValues: {
+        "2027-01": { v1: 125.45, v2: 5.00, v3: 21.94 }
+      }
+    };
+
+    let state = loadState();
+
+    function normalizeHistory(rawHistory, legacyIncome) {
+      const history = {};
+      if (rawHistory && typeof rawHistory === "object") {
+        for (const [ym, row] of Object.entries(rawHistory)) {
+          history[ym] = {
+            fabio: Number(row.fabio ?? 0),
+            assegno: Number(row.assegno ?? 0),
+            rosaria: Number(row.rosaria ?? row.compagna ?? 0),
+            altro: Number(row.altro ?? 0)
+          };
+        }
+      }
+      if (!Object.keys(history).length && legacyIncome) {
+        history["2027-01"] = {
+          fabio: Number(legacyIncome.fabio ?? 1700),
+          assegno: Number(legacyIncome.assegno ?? 408),
+          rosaria: Number(legacyIncome.rosaria ?? legacyIncome.compagna ?? 2000),
+          altro: Number(legacyIncome.altro ?? 0)
+        };
+      }
+      return Object.keys(history).length ? history : structuredClone(defaultState.monthlyIncomeHistory);
+    }
+
+    function normalizeSplit(rawSplit) {
+      const s = rawSplit || {};
+      return {
+        mode: s.mode || "percent",
+        fabioPct: Number(s.fabioPct ?? 50),
+        rosariaPct: Number(s.rosariaPct ?? s.compagnaPct ?? 50),
+        fabioAmt: Number(s.fabioAmt ?? 450),
+        rosariaAmt: Number(s.rosariaAmt ?? s.compagnaAmt ?? 850)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
+          split: normalizeSplit(parsed.split)
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getSelectedMonth() {
+      return document.getElementById("monthPicker").value || "2027-01";
+    }
+
+    function getIncomeForMonth(ym) {
+      if (state.monthlyIncomeHistory[ym]) {
+        return { ...state.monthlyIncomeHistory[ym], isSavedInHistory: true };
+      }
+      const sortedMonths = Object.keys(state.monthlyIncomeHistory).sort();
+      const priorMonths = sortedMonths.filter(m => m <= ym);
+      const fallbackKey = priorMonths.length ? priorMonths[priorMonths.length - 1] : sortedMonths[sortedMonths.length - 1];
+      const base = fallbackKey
+        ? state.monthlyIncomeHistory[fallbackKey]
+        : { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 };
+      return { ...base, isSavedInHistory: false };
+    }
+
+    function monthDiff(fromYM, toYM) {
+      const [y1, m1] = fromYM.split("-").map(Number);
+      const [y2, m2] = toYM.split("-").map(Number);
+      return (y2 - y1) * 12 + (m2 - m1);
+    }
+
+    function isVariableActiveInMonth(item, ym) {
+      const diff = monthDiff(item.startMonth, ym);
+      if (diff < 0) return false;
+      if (item.freq === "monthly") return true;
+      return diff % 2 === 0;
+    }
+
+    function getInstallmentForMonth(inst, ym) {
+      const diff = monthDiff(inst.startMonth, ym);
+      if (diff < 0) {
+        return { active: false, current: 0, status: "Non ancora avviata" };
+      }
+      const current = inst.startInstallment + diff;
+      if (current > inst.total) {
+        return { active: false, current: inst.total, status: `Completata (${inst.total}/${inst.total})` };
+      }
+      return { active: true, current, status: `Rata ${current}/${inst.total}` };
+    }
+
+    function getExtraIncomesForHalf(half, ym) {
+      return (state.extraIncomes || []).filter(e => {
+        if (Number(e.half) !== Number(half)) return false;
+        if (e.scope === "always") return true;
+        return e.month === ym;
+      });
+    }
+
+    function computeSplit(residual) {
+      if (state.split.mode === "fixed") {
+        const fAmt = Number(state.split.fabioAmt || 0);
+        const rAmt = Number(state.split.rosariaAmt || 0);
+        const familyRemainder = residual - (fAmt + rAmt);
+        return {
+          modeLabel: "Importi manuali",
+          fabio: fAmt,
+          rosaria: rAmt,
+          familyRemainder
+        };
+      }
+      const fPct = Number(state.split.fabioPct || 0);
+      const rPct = Number(state.split.rosariaPct || 0);
+      const fAmt = residual * (fPct / 100);
+      const rAmt = residual * (rPct / 100);
+      const familyRemainder = residual - (fAmt + rAmt);
+      return {
+        modeLabel: `${fPct}% Fabio / ${rPct}% Rosaria`,
+        fabio: fAmt,
+        rosaria: rAmt,
+        familyRemainder
+      };
+    }
+
+    function fmtEur(n) {
+      return Number(n || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+    }
+
+    function toggleSplitModeFields() {
+      const mode = document.getElementById("splitMode").value;
+      document.getElementById("splitPercentFields").style.display = mode === "percent" ? "flex" : "none";
+      document.getElementById("splitFixedFields").style.display = mode === "fixed" ? "flex" : "none";
+    }
+
+    function syncIncomeInputsForSelectedMonth() {
+      const ym = getSelectedMonth();
+      const inc = getIncomeForMonth(ym);
+      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " (salvato in storico)" : " (bozza — clicca Salva per fissarlo)");
+      document.getElementById("incFabio").value = inc.fabio;
+      document.getElementById("incAssegno").value = inc.assegno;
+      document.getElementById("incRosaria").value = inc.rosaria;
+      document.getElementById("incAltro").value = inc.altro;
+    }
+
+    function renderAll() {
+      const ym = getSelectedMonth();
+      const inc = getIncomeForMonth(ym);
+      const monthVarMap = state.monthlyVariableValues[ym] || {};
+
+      const extra1 = getExtraIncomesForHalf(1, ym);
+      const extra2 = getExtraIncomesForHalf(2, ym);
+      const extraTotal1 = extra1.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const extraTotal2 = extra2.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      const inc1 = Number(inc.fabio || 0) + Number(inc.assegno || 0) + extraTotal1;
+      const inc2 = Number(inc.rosaria || 0) + Number(inc.altro || 0) + extraTotal2;
+
+      const activeVar1 = state.variableExpenses.filter(v => Number(v.half) === 1 && isVariableActiveInMonth(v, ym));
+      const activeVar2 = state.variableExpenses.filter(v => Number(v.half) === 2 && isVariableActiveInMonth(v, ym));
+
+      const varTotal1 = activeVar1.reduce((acc, v) => acc + Number(monthVarMap[v.id] || 0), 0);
+      const varTotal2 = activeVar2.reduce((acc, v) => acc + Number(monthVarMap[v.id] || 0), 0);
+
+      const fixed1 = state.fixedExpenses.filter(f => Number(f.half) === 1);
+      const fixed2 = state.fixedExpenses.filter(f => Number(f.half) === 2);
+      const fixedTotal1 = fixed1.reduce((acc, f) => acc + Number(f.amount || 0), 0);
+      const fixedTotal2 = fixed2.reduce((acc, f) => acc + Number(f.amount || 0), 0);
+
+      const instActive1 = state.installments
+        .filter(i => Number(i.half) === 1)
+        .map(i => ({ ...i, info: getInstallmentForMonth(i, ym) }))
+        .filter(x => x.info.active);
+
+      const instActive2 = state.installments
+        .filter(i => Number(i.half) === 2)
+        .map(i => ({ ...i, info: getInstallmentForMonth(i, ym) }))
+        .filter(x => x.info.active);
+
+      const instTotal1 = instActive1.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+      const instTotal2 = instActive2.reduce((acc, i) => acc + Number(i.amount || 0), 0);
+
+      const expTotal1 = varTotal1 + fixedTotal1 + instTotal1;
+      const expTotal2 = varTotal2 + fixedTotal2 + instTotal2;
+
+      const res1 = inc1 - expTotal1;
+      const res2 = inc2 - expTotal2;
+      const totalRes = res1 + res2;
+
+      const split1 = computeSplit(res1);
+      const split2 = computeSplit(res2);
+      const totalFamilyRemainder = split1.familyRemainder + split2.familyRemainder;
+
+      document.getElementById("topKpis").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">Residuo Pulito — 1ª Metà (dal 15)</div>
+          <div class="kpi-value ${res1 >= 0 ? "pos" : "neg"}">${fmtEur(res1)}</div>
+          <div class="kpi-sub">Entrate ${fmtEur(inc1)} − Uscite ${fmtEur(expTotal1)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Residuo Pulito — 2ª Metà (dal 27)</div>
+          <div class="kpi-value ${res2 >= 0 ? "pos" : "neg"}">${fmtEur(res2)}</div>
+          <div class="kpi-sub">Entrate ${fmtEur(inc2)} − Uscite ${fmtEur(expTotal2)}</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Rimanenza Utile Famiglia (${ym})</div>
+          <div class="kpi-value ${totalFamilyRemainder >= 0 ? "pos" : "neg"}">${fmtEur(totalFamilyRemainder)}</div>
+          <div class="kpi-sub">Residuo totale ${fmtEur(totalRes)} al netto quote personali</div>
+        </div>
+      `;
+
+      const extra1Text = extraTotal1 > 0 ? ` + Extra ${fmtEur(extraTotal1)}` : "";
+      const extra2Text = extraTotal2 > 0 ? ` + Extra ${fmtEur(extraTotal2)}` : "";
+
+      document.getElementById("half1Summary").innerHTML = `
+        <p><strong>Entrate:</strong> ${fmtEur(inc1)} (Fabio ${fmtEur(inc.fabio)} + Assegno ${fmtEur(inc.assegno)}${extra1Text})<br/>
+        <strong>Rate fisse:</strong> ${fmtEur(fixedTotal1)} • <strong>Rate acquisti:</strong> ${fmtEur(instTotal1)} • <strong>Variabili:</strong> ${fmtEur(varTotal1)}<br/>
+        <strong>Residuo netto 1ª metà:</strong> <span class="${res1 >= 0 ? "pos" : "neg"}"><strong>${fmtEur(res1)}</strong></span></p>
+      `;
+
+      document.getElementById("varInputsHalf1").innerHTML = renderVariableInputsHtml(activeVar1, monthVarMap, ym);
+      document.getElementById("splitHalf1").innerHTML = renderSplitHtml("1ª Metà", res1, split1);
+
+      document.getElementById("half2Summary").innerHTML = `
+        <p><strong>Entrate:</strong> ${fmtEur(inc2)} (Rosaria ${fmtEur(inc.rosaria)} + Altro ${fmtEur(inc.altro)}${extra2Text})<br/>
+        <strong>Rate fisse:</strong> ${fmtEur(fixedTotal2)} • <strong>Rate acquisti:</strong> ${fmtEur(instTotal2)} • <strong>Variabili:</strong> ${fmtEur(varTotal2)}<br/>
+        <strong>Residuo netto 2ª metà:</strong> <span class="${res2 >= 0 ? "pos" : "neg"}"><strong>${fmtEur(res2)}</strong></span></p>
+      `;
+
+      document.getElementById("varInputsHalf2").innerHTML = renderVariableInputsHtml(activeVar2, monthVarMap, ym);
+      document.getElementById("splitHalf2").innerHTML = renderSplitHtml("2ª Metà", res2, split2);
+
+      const rows = [
+        ...activeVar1.map(v => ({ half: "1ª Metà", type: "Variabile (" + (v.freq === "bimonthly" ? "Bimestrale" : "Mensile") + ")", name: v.name, amount: Number(monthVarMap[v.id] || 0) })),
+        ...fixed1.map(f => ({ half: "1ª Metà", type: "Rata Fissa", name: f.name, amount: Number(f.amount || 0) })),
+        ...instActive1.map(i => ({ half: "1ª Metà", type: `Acquisto (${i.info.status})`, name: i.name, amount: Number(i.amount || 0) })),
+        ...activeVar2.map(v => ({ half: "2ª Metà", type: "Variabile (" + (v.freq === "bimonthly" ? "Bimestrale" : "Mensile") + ")", name: v.name, amount: Number(monthVarMap[v.id] || 0) })),
+        ...fixed2.map(f => ({ half: "2ª Metà", type: "Rata Fissa", name: f.name, amount: Number(f.amount || 0) })),
+        ...instActive2.map(i => ({ half: "2ª Metà", type: `Acquisto (${i.info.status})`, name: i.name, amount: Number(i.amount || 0) }))
+      ];
+
+      document.getElementById("monthExpensesDetail").innerHTML = rows.length ? `
+        <table>
+          <thead><tr><th>Metà</th><th>Tipologia</th><th>Voce</th><th>Importo</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr><td>${r.half}</td><td><span class="badge">${r.type}</span></td><td>${escapeHtml(r.name)}</td><td><strong>${fmtEur(r.amount)}</strong></td></tr>`).join("")}
+          </tbody>
+        </table>
+      ` : `<p class="help-text">Nessuna uscita configurata per questo mese.</p>`;
+
+      renderConfigTab(ym, inc, res1, split1);
+      renderInstallmentsTab(ym);
+    }
+
+    function renderVariableInputsHtml(list, monthVarMap, ym) {
+      if (!list.length) {
+        return `<p class="help-text">Nessuna spesa variabile attiva in questa metà per ${ym}.</p>`;
+      }
+      return list.map(v => {
+        const val = monthVarMap[v.id] ?? "";
+        const freqBadge = v.freq === "bimonthly"
+          ? `<span class="badge warn">Bimestrale (attiva questo mese)</span>`
+          : `<span class="badge">Mensile</span>`;
+        return `
+          <div class="form-row" style="margin-bottom:8px;">
+            <div class="field" style="flex:2 1 200px;">
+              <label>${escapeHtml(v.name)} ${freqBadge}</label>
+            </div>
+            <div class="field" style="flex:1 1 120px;">
+              <input type="number" step="0.01" placeholder="0,00" value="${val}"
+                onchange="updateMonthlyVariable('${ym}', '${v.id}', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSplitHtml(label, residual, split) {
+      return `
+        <div><strong>Ripartizione residuo ${label}</strong> (${split.modeLabel})</div>
+        <div class="split-grid-3">
+          <div class="person-card">
+            <div class="kpi-label">Quota Fabio</div>
+            <div style="font-size:1.1rem;font-weight:700;margin-top:2px;">${fmtEur(split.fabio)}</div>
+          </div>
+          <div class="person-card">
+            <div class="kpi-label">Quota Rosaria</div>
+            <div style="font-size:1.1rem;font-weight:700;margin-top:2px;">${fmtEur(split.rosaria)}</div>
+          </div>
+          <div class="person-card family">
+            <div class="kpi-label">Rimanenza Famiglia</div>
+            <div class="${split.familyRemainder >= 0 ? "pos" : "neg"}" style="font-size:1.1rem;font-weight:800;margin-top:2px;">${fmtEur(split.familyRemainder)}</div>
+          </div>
+        </div>
+        <div class="help-text">Residuo netto ${label}: ${fmtEur(residual)} − (${fmtEur(split.fabio)} + ${fmtEur(split.rosaria)}) = <strong>${fmtEur(split.familyRemainder)}</strong></div>
+      `;
+    }
+
+    function updateMonthlyVariable(ym, varId, value) {
+      if (!state.monthlyVariableValues[ym]) state.monthlyVariableValues[ym] = {};
+      state.monthlyVariableValues[ym][varId] = value === "" ? 0 : Number(value);
+      saveState();
+      renderAll();
+    }
+
+    function renderConfigTab(ym, inc, res1, split1) {
+      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " (salvato in storico)" : " (bozza — clicca Salva per fissarlo)");
+      document.getElementById("incFabio").value = inc.fabio;
+      document.getElementById("incAssegno").value = inc.assegno;
+      document.getElementById("incRosaria").value = inc.rosaria;
+      document.getElementById("incAltro").value = inc.altro;
+
+      const historyMonths = Object.keys(state.monthlyIncomeHistory).sort().reverse();
+      document.getElementById("incomeHistoryTable").innerHTML = historyMonths.length ? `
+        <table>
+          <thead><tr><th>Mese</th><th>Fabio</th><th>Assegno</th><th>Rosaria</th><th>Altro</th><th></th></tr></thead>
+          <tbody>
+            ${historyMonths.map(m => {
+              const row = state.monthlyIncomeHistory[m];
+              return `
+                <tr>
+                  <td><strong>${m}</strong></td>
+                  <td>${fmtEur(row.fabio)}</td>
+                  <td>${fmtEur(row.assegno)}</td>
+                  <td>${fmtEur(row.rosaria)}</td>
+                  <td>${fmtEur(row.altro)}</td>
+                  <td><button type="button" class="btn-danger" onclick="deleteMonthHistory('${m}')">Elimina</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      ` : `<p class="help-text">Nessun mese salvato ancora nello storico.</p>`;
+
+      const extraList = state.extraIncomes || [];
+      document.getElementById("extraIncomeTable").innerHTML = extraList.length ? `
+        <table>
+          <thead><tr><th>Descrizione</th><th>Importo</th><th>Validità</th><th>Metà</th><th></th></tr></thead>
+          <tbody>
+            ${extraList.map(e => `
+              <tr>
+                <td>${escapeHtml(e.desc)}</td>
+                <td><strong>${fmtEur(e.amount)}</strong></td>
+                <td>${e.scope === "always" ? '<span class="badge ok">Ogni mese</span>' : `<span class="badge">Mese ${e.month}</span>`}</td>
+                <td>${e.half == 1 ? "1ª (dal 15)" : "2ª (dal 27)"}</td>
+                <td><button type="button" class="btn-danger" onclick="deleteItem('extraIncomes','${e.id}')">Elimina</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      ` : `<p class="help-text">Nessuna entrata extra aggiunta.</p>`;
+
+      document.getElementById("splitMode").value = state.split.mode || "percent";
+      document.getElementById("splitFabioPct").value = state.split.fabioPct;
+      document.getElementById("splitRosariaPct").value = state.split.rosariaPct;
+      document.getElementById("splitFabioAmt").value = state.split.fabioAmt;
+      document.getElementById("splitRosariaAmt").value = state.split.rosariaAmt;
+      toggleSplitModeFields();
+
+      document.getElementById("configSplitPreview").innerHTML = `
+        <p style="margin:6px 0 0;">Su un residuo di esempio di <strong>1.900,00 €</strong> con <strong>450,00 €</strong> a te e <strong>850,00 €</strong> a Rosaria, la <strong>Rimanenza utile per la famiglia</strong> è <strong>600,00 €</strong>.</p>
+        <p class="help-text">Sul mese attivo (${ym}, 1ª metà residuo ${fmtEur(res1)}): Fabio ${fmtEur(split1.fabio)} • Rosaria ${fmtEur(split1.rosaria)} • Rimanenza famiglia: <strong>${fmtEur(split1.familyRemainder)}</strong>.</p>
+      `;
+
+      document.getElementById("varListTable").innerHTML = `
+        <table>
+          <thead><tr><th>Nome</th><th>Frequenza</th><th>Avvio</th><th>Metà</th><th>Stato in ${ym}</th><th></th></tr></thead>
+          <tbody>
+            ${state.variableExpenses.map(v => {
+              const active = isVariableActiveInMonth(v, ym);
+              return `
+                <tr>
+                  <td>${escapeHtml(v.name)}</td>
+                  <td>${v.freq === "bimonthly" ? "Bimestrale" : "Mensile"}</td>
+                  <td>${v.startMonth}</td>
+                  <td>${v.half == 1 ? "1ª (dal 15)" : "2ª (dal 27)"}</td>
+                  <td>${active ? '<span class="badge">Da compilare</span>' : '<span class="badge done">Non attivo</span>'}</td>
+                  <td><button type="button" class="btn-danger" onclick="deleteItem('variableExpenses','${v.id}')">Elimina</button></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("fixedListTable").innerHTML = `
+        <table>
+          <thead><tr><th>Descrizione</th><th>Importo</th><th>Metà</th><th></th></tr></thead>
+          <tbody>
+            ${state.fixedExpenses.map(f => `
+              <tr>
+                <td>${escapeHtml(f.name)}</td>
+                <td><strong>${fmtEur(f.amount)}</strong></td>
+                <td>${f.half == 1 ? "1ª (dal 15)" : "2ª (dal 27)"}</td>
+                <td><button type="button" class="btn-danger" onclick="deleteItem('fixedExpenses','${f.id}')">Elimina</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("instConfigTable").innerHTML = `
+        <table>
+          <thead><tr><th>Oggetto</th><th>Rata</th><th>Tot. Rate</th><th>Partenza</th><th>Mese Avvio</th><th>Metà</th><th></th></tr></thead>
+          <tbody>
+            ${state.installments.map(i => `
+              <tr>
+                <td>${escapeHtml(i.name)}</td>
+                <td><strong>${fmtEur(i.amount)}</strong></td>
+                <td>${i.total}</td>
+                <td>Rata n° ${i.startInstallment}</td>
+                <td>${i.startMonth}</td>
+                <td>${i.half == 1 ? "1ª (dal 15)" : "2ª (dal 27)"}</td>
+                <td><button type="button" class="btn-danger" onclick="deleteItem('installments','${i.id}')">Elimina</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderInstallmentsTab(ym) {
+      document.getElementById("installmentsStatusTable").innerHTML = `
+        <table>
+          <thead><tr><th>Oggetto</th><th>Importo Rata</th><th>Metà Mese</th><th>Stato in ${ym}</th><th>Impatto su ${ym}</th></tr></thead>
+          <tbody>
+            ${state.installments.map(i => {
+              const info = getInstallmentForMonth(i, ym);
+              const badgeClass = info.active ? "badge" : "badge done";
+              return `
+                <tr>
+                  <td><strong>${escapeHtml(i.name)}</strong></td>
+                  <td>${fmtEur(i.amount)}</td>
+                  <td>${i.half == 1 ? "1ª Metà" : "2ª Metà"}</td>
+                  <td><span class="${badgeClass}">${info.status}</span></td>
+                  <td>${info.active ? `<strong>${fmtEur(i.amount)}</strong>` : "0,00 €"}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function saveMonthIncome() {
+      const ym = getSelectedMonth();
+      state.monthlyIncomeHistory[ym] = {
+        fabio: Number(document.getElementById("incFabio").value || 0),
+        assegno: Number(document.getElementById("incAssegno").value || 0),
+        rosaria: Number(document.getElementById("incRosaria").value || 0),
+        altro: Number(document.getElementById("incAltro").value || 0)
+      };
+      saveState();
+      renderAll();
+      alert(`Entrate salvate nello storico per il mese ${ym}.`);
+    }
+
+    function deleteMonthHistory(ym) {
+      delete state.monthlyIncomeHistory[ym];
+      saveState();
+      renderAll();
+    }
+
+    function addExtraIncome() {
+      const desc = document.getElementById("extraIncDesc").value.trim();
+      const amount = Number(document.getElementById("extraIncAmount").value || 0);
+      const scope = document.getElementById("extraIncScope").value;
+      const half = Number(document.getElementById("extraIncHalf").value);
+      const ym = getSelectedMonth();
+
+      if (!desc || amount <= 0) {
+        return alert("Inserisci descrizione e importo valido per l'entrata extra.");
+      }
+
+      if (!Array.isArray(state.extraIncomes)) state.extraIncomes = [];
+      state.extraIncomes.push({
+        id: "e_" + Date.now(),
+        desc,
+        amount,
+        scope,
+        month: scope === "month" ? ym : null,
+        half
+      });
+
+      document.getElementById("extraIncDesc").value = "";
+      document.getElementById("extraIncAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function saveSplitConfig() {
+      const mode = document.getElementById("splitMode").value;
+      const fabioPct = Number(document.getElementById("splitFabioPct").value || 0);
+      const rosariaPct = Number(document.getElementById("splitRosariaPct").value || 0);
+      const fabioAmt = Number(document.getElementById("splitFabioAmt").value || 0);
+      const rosariaAmt = Number(document.getElementById("splitRosariaAmt").value || 0);
+
+      if (mode === "percent" && (fabioPct + rosariaPct) > 100) {
+        alert("La somma delle percentuali non può superare il 100%.");
+        return;
+      }
+      if (mode === "fixed" && (fabioAmt < 0 || rosariaAmt < 0)) {
+        alert("Gli importi non possono essere negativi.");
+        return;
+      }
+
+      state.split = {
+        mode,
+        fabioPct,
+        rosariaPct,
+        fabioAmt,
+        rosariaAmt
+      };
+      saveState();
+      renderAll();
+      alert("Divisione e rimanenza famiglia salvate.");
+    }
+
+    function addVariableExpense() {
+      const name = document.getElementById("varName").value.trim();
+      if (!name) return alert("Inserisci il nome della spesa.");
+      state.variableExpenses.push({
+        id: "v_" + Date.now(),
+        name,
+        freq: document.getElementById("varFreq").value,
+        startMonth: document.getElementById("varStartMonth").value || getSelectedMonth(),
+        half: Number(document.getElementById("varHalf").value)
+      });
+      document.getElementById("varName").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addFixedExpense() {
+      const name = document.getElementById("fixedName").value.trim();
+      const amount = Number(document.getElementById("fixedAmount").value || 0);
+      if (!name || amount <= 0) return alert("Inserisci descrizione e importo valido.");
+      state.fixedExpenses.push({
+        id: "f_" + Date.now(),
+        name,
+        amount,
+        half: Number(document.getElementById("fixedHalf").value)
+      });
+      document.getElementById("fixedName").value = "";
+      document.getElementById("fixedAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addInstallment() {
+      const name = document.getElementById("instName").value.trim();
+      const amount = Number(document.getElementById("instAmount").value || 0);
+      const total = parseInt(document.getElementById("instTotal").value, 10);
+      const startInstallment = parseInt(document.getElementById("instStartInstallment").value, 10) || 1;
+      const startMonth = document.getElementById("instStartMonth").value || getSelectedMonth();
+      const half = Number(document.getElementById("instHalf").value);
+
+      if (!name || amount <= 0 || !total || total < 1) {
+        return alert("Compila nome, importo rata e numero totale rate.");
+      }
+      if (startInstallment < 1 || startInstallment > total) {
+        return alert("La rata di partenza deve essere compresa tra 1 e il totale delle rate.");
+      }
+
+      state.installments.push({
+        id: "i_" + Date.now(),
+        name,
+        amount,
+        total,
+        startInstallment,
+        startMonth,
+        half
+      });
+
+      document.getElementById("instName").value = "";
+      document.getElementById("instAmount").value = "";
+      document.getElementById("instTotal").value = "";
+      document.getElementById("instStartInstallment").value = "1";
+      saveState();
+      renderAll();
+    }
+
+    function deleteItem(collection, id) {
+      state[collection] = state[collection].filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "spese-familiari-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            ...structuredClone(defaultState),
+            ...parsed,
+            monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
+            split: normalizeSplit(parsed.split)
+          };
+          saveState();
+          syncIncomeInputsForSelectedMonth();
+          renderAll();
+          alert("Dati importati correttamente.");
+        } catch {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", () => {
+      syncIncomeInputsForSelectedMonth();
+      renderAll();
+    });
+
+    syncIncomeInputsForSelectedMonth();
+    renderAll();
+  </script>
+</body>
+</html>
