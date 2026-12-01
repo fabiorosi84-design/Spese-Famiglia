@@ -533,7 +533,7 @@
       </div>
       <div class="month-nav">
         <button type="button" aria-label="Mese precedente" onclick="shiftMonth(-1)">◀</button>
-        <input type="month" id="monthPicker" value="2027-01" />
+        <input type="month" id="monthPicker" value="2026-12" />
         <button type="button" aria-label="Mese successivo" onclick="shiftMonth(1)">▶</button>
       </div>
     </div>
@@ -568,7 +568,7 @@
       <div class="card">
         <div class="section-title">
           <h3>Riepilogo completo uscite del mese</h3>
-          <span class="badge done" id="detailMonthBadge">2027-01</span>
+          <span class="badge done" id="detailMonthBadge">2026-12</span>
         </div>
         <div id="monthExpensesDetail"></div>
       </div>
@@ -578,7 +578,7 @@
       <div class="card accent-fam">
         <div class="section-title">
           <h2>Entrate del Mese</h2>
-          <span class="badge ok" id="incomeMonthLabel">2027-01</span>
+          <span class="badge ok" id="incomeMonthLabel">2026-12</span>
         </div>
         <p class="help-text">Salva le entrate per il mese selezionato: ogni mese resta archiviato separatamente nello storico.</p>
         <div class="form-grid" style="margin-top:10px;">
@@ -672,7 +672,7 @@
             </div>
             <div class="field">
               <label>Mese di avvio / riferimento</label>
-              <input type="month" id="varStartMonth" value="2027-01" />
+              <input type="month" id="varStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
@@ -724,7 +724,7 @@
             </div>
             <div class="field">
               <label>Mese di avvio / riferimento</label>
-              <input type="month" id="fixedStartMonth" value="2027-01" />
+              <input type="month" id="fixedStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
@@ -778,7 +778,7 @@
             </div>
             <div class="field">
               <label>Mese della rata di partenza</label>
-              <input type="month" id="instStartMonth" value="2027-01" />
+              <input type="month" id="instStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
@@ -813,7 +813,7 @@
       <div class="card accent-h2">
         <div class="section-title">
           <h2>Avanzamento Rate Acquisti</h2>
-          <span class="badge h2" id="instMonthBadge">2027-01</span>
+          <span class="badge h2" id="instMonthBadge">2026-12</span>
         </div>
         <p class="help-text">Monitora automaticamente il numero di rata raggiunto nel mese selezionato e la data/giorno di addebito.</p>
         <div class="item-list" id="installmentsStatusList"></div>
@@ -901,7 +901,8 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v7";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v8";
+    var START_YM = "2026-12";
 
     var FREQ_LABELS = {
       monthly: "Mensile",
@@ -920,7 +921,7 @@
 
     var defaultState = {
       monthlyIncomeHistory: {
-        "2027-01": { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 }
+        "2026-12": { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 }
       },
       extraIncomes: [],
       split: {
@@ -931,24 +932,24 @@
         rosariaAmt: 850
       },
       variableExpenses: [
-        { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2027-01", dateType: "fixed_day", fixedDay: 15, half: 1 },
-        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2027-01", dateType: "variable", fixedDay: 27, half: 2 },
-        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2027-01", dateType: "variable", fixedDay: 20, half: 1 }
+        { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 15, half: 1 },
+        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2026-12", dateType: "variable", fixedDay: 27, half: 2 },
+        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2026-12", dateType: "variable", fixedDay: 20, half: 1 }
       ],
       fixedExpenses: [
-        { id: "f1", name: "Prestito", amount: 203.00, freq: "monthly", startMonth: "2027-01", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
+        { id: "f1", name: "Prestito", amount: 203.00, freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
       ],
       installments: [
-        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2027-01", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2027-01", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2027-01", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2027-01", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
+        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
+        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
+        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
+        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
       ],
       monthlyVariableValues: {
-        "2027-01": { v1: 125.45, v2: 5.00, v3: 21.94 }
+        "2026-12": { v1: 125.45, v2: 5.00, v3: 21.94 }
       },
       monthlyVariableDates: {
-        "2027-01": { v2: "2027-01-28", v3: "2027-01-21" }
+        "2026-12": { v2: "2026-12-28", v3: "2026-12-21" }
       }
     };
 
@@ -972,7 +973,7 @@
         }
       }
       if (!Object.keys(history).length && legacyIncome) {
-        history["2027-01"] = {
+        history[START_YM] = {
           fabio: Number(legacyIncome.fabio || 1700),
           assegno: Number(legacyIncome.assegno || 408),
           rosaria: Number(legacyIncome.rosaria !== undefined ? legacyIncome.rosaria : (legacyIncome.compagna || 2000)),
@@ -1024,7 +1025,7 @@
 
     function getSelectedMonth() {
       var el = document.getElementById("monthPicker");
-      return (el && el.value) ? el.value : "2027-01";
+      return (el && el.value) ? el.value : START_YM;
     }
 
     function shiftMonth(delta) {
@@ -1119,7 +1120,7 @@
     }
 
     function isFreqActiveInMonth(freq, startMonth, ym) {
-      var start = startMonth || "2027-01";
+      var start = startMonth || START_YM;
       var diff = monthDiff(start, ym);
       if (diff < 0) return false;
       var f = freq || "monthly";
@@ -1143,7 +1144,7 @@
     }
 
     function getInstallmentForMonth(inst, ym) {
-      var diff = monthDiff(inst.startMonth || "2027-01", ym);
+      var diff = monthDiff(inst.startMonth || START_YM, ym);
       if (diff < 0) {
         return { active: false, current: 0, pct: 0, status: "Non avviata" };
       }
