@@ -293,6 +293,18 @@
     button.btn-amber { background: var(--amber); color: #fff; }
     button.btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
 
+    button.btn-edit {
+      background: var(--half1-bg);
+      color: var(--half1-dark);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 34px;
+    }
+
     button.btn-del {
       background: var(--danger-bg);
       color: var(--danger);
@@ -312,15 +324,20 @@
       margin-top: 10px;
     }
 
+    .item-block {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
     .item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 11px 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      flex-wrap: wrap;
     }
 
     .item-info {
@@ -328,6 +345,7 @@
       flex-direction: column;
       gap: 3px;
       min-width: 0;
+      flex: 1 1 200px;
     }
 
     .item-title {
@@ -348,13 +366,28 @@
     .item-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .amount-tag {
       font-weight: 800;
       font-size: 0.98rem;
+      margin-right: 4px;
+    }
+
+    .edit-box {
+      padding: 12px;
+      background: #ffffff;
+      border-top: 1.5px solid #bfdbfe;
+    }
+
+    .edit-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .var-input-card {
@@ -901,8 +934,9 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v8";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v9";
     var START_YM = "2026-12";
+    var editingId = null;
 
     var FREQ_LABELS = {
       monthly: "Mensile",
@@ -1021,6 +1055,111 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    function startEdit(id) {
+      editingId = id;
+      renderAll();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      renderAll();
+    }
+
+    function freqOptionsHtml(selected) {
+      var keys = ["monthly", "bimonthly", "quarterly", "quadrimestral", "once"];
+      return keys.map(function(k) {
+        return '<option value="' + k + '"' + (selected === k ? " selected" : "") + '>' + FREQ_LABELS[k] + '</option>';
+      }).join("");
+    }
+
+    function halfOptionsHtml(selected) {
+      return '<option value="1"' + (Number(selected) === 1 ? " selected" : "") + '>1ª Metà (dal 15)</option>' +
+        '<option value="2"' + (Number(selected) === 2 ? " selected" : "") + '>2ª Metà (dal 27)</option>';
+    }
+
+    function dateTypeOptionsHtml(selected) {
+      return '<option value="fixed_day"' + (selected !== "variable" ? " selected" : "") + '>Giorno fisso del mese</option>' +
+        '<option value="variable"' + (selected === "variable" ? " selected" : "") + '>Data variabile</option>';
+    }
+
+    function saveEditedVariable(id) {
+      var idx = state.variableExpenses.findIndex(function(x) { return x.id === id; });
+      if (idx === -1) return;
+      var name = document.getElementById("editVarName_" + id).value.trim();
+      if (!name) {
+        alert("Inserisci il nome della spesa.");
+        return;
+      }
+      var day = parseInt(document.getElementById("editVarDay_" + id).value, 10) || 15;
+      state.variableExpenses[idx] = {
+        id: id,
+        name: name,
+        freq: document.getElementById("editVarFreq_" + id).value,
+        startMonth: document.getElementById("editVarStart_" + id).value || START_YM,
+        dateType: document.getElementById("editVarDateType_" + id).value,
+        fixedDay: Math.min(Math.max(day, 1), 31),
+        half: Number(document.getElementById("editVarHalf_" + id).value)
+      };
+      editingId = null;
+      saveState();
+      renderAll();
+    }
+
+    function saveEditedFixed(id) {
+      var idx = state.fixedExpenses.findIndex(function(x) { return x.id === id; });
+      if (idx === -1) return;
+      var name = document.getElementById("editFixedName_" + id).value.trim();
+      var amount = Number(document.getElementById("editFixedAmt_" + id).value || 0);
+      if (!name || amount <= 0) {
+        alert("Inserisci descrizione e importo valido.");
+        return;
+      }
+      var day = parseInt(document.getElementById("editFixedDay_" + id).value, 10) || 27;
+      state.fixedExpenses[idx] = {
+        id: id,
+        name: name,
+        amount: amount,
+        freq: document.getElementById("editFixedFreq_" + id).value,
+        startMonth: document.getElementById("editFixedStart_" + id).value || START_YM,
+        dateType: document.getElementById("editFixedDateType_" + id).value,
+        fixedDay: Math.min(Math.max(day, 1), 31),
+        varDate: document.getElementById("editFixedVarDate_" + id).value || "",
+        half: Number(document.getElementById("editFixedHalf_" + id).value)
+      };
+      editingId = null;
+      saveState();
+      renderAll();
+    }
+
+    function saveEditedInstallment(id) {
+      var idx = state.installments.findIndex(function(x) { return x.id === id; });
+      if (idx === -1) return;
+      var name = document.getElementById("editInstName_" + id).value.trim();
+      var amount = Number(document.getElementById("editInstAmt_" + id).value || 0);
+      var total = parseInt(document.getElementById("editInstTotal_" + id).value, 10);
+      var startInstallment = parseInt(document.getElementById("editInstStartNum_" + id).value, 10) || 1;
+      if (!name || amount <= 0 || !total || total < 1 || startInstallment < 1 || startInstallment > total) {
+        alert("Controlla nome, importo, totale rate e rata di partenza.");
+        return;
+      }
+      var day = parseInt(document.getElementById("editInstDay_" + id).value, 10) || 27;
+      state.installments[idx] = {
+        id: id,
+        name: name,
+        amount: amount,
+        total: total,
+        startInstallment: startInstallment,
+        startMonth: document.getElementById("editInstStartMonth_" + id).value || START_YM,
+        dateType: document.getElementById("editInstDateType_" + id).value,
+        fixedDay: Math.min(Math.max(day, 1), 31),
+        varDate: document.getElementById("editInstVarDate_" + id).value || "",
+        half: Number(document.getElementById("editInstHalf_" + id).value)
+      };
+      editingId = null;
+      saveState();
+      renderAll();
     }
 
     function getSelectedMonth() {
@@ -1319,7 +1458,7 @@
 
       document.getElementById("monthExpensesDetail").innerHTML = rows.length
         ? '<div class="item-list">' + rows.map(function(r) {
-            return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div>';
+            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
           }).join("") + '</div>'
         : '<p class="help-text">Nessuna uscita configurata per questo mese.</p>';
 
@@ -1378,12 +1517,12 @@
       document.getElementById("incomeHistoryList").innerHTML = historyMonths.length ? historyMonths.map(function(m) {
         var row = state.monthlyIncomeHistory[m];
         var tot = Number(row.fabio || 0) + Number(row.assegno || 0) + Number(row.rosaria || 0) + Number(row.altro || 0);
-        return '<div class="item-row"><div class="item-info"><span class="item-title">' + m + ' • Totale ' + fmtEur(tot) + '</span><div class="item-meta">Fabio ' + fmtEur(row.fabio) + ' + Ass. ' + fmtEur(row.assegno) + ' | Rosaria ' + fmtEur(row.rosaria) + ' + Altro ' + fmtEur(row.altro) + '</div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteMonthHistory(\'' + m + '\')">Elimina</button></div></div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + m + ' • Totale ' + fmtEur(tot) + '</span><div class="item-meta">Fabio ' + fmtEur(row.fabio) + ' + Ass. ' + fmtEur(row.assegno) + ' | Rosaria ' + fmtEur(row.rosaria) + ' + Altro ' + fmtEur(row.altro) + '</div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteMonthHistory(\'' + m + '\')">Elimina</button></div></div></div>';
       }).join("") : '<p class="help-text">Nessun mese salvato ancora nello storico.</p>';
 
       var extraList = state.extraIncomes || [];
       document.getElementById("extraIncomeList").innerHTML = extraList.length ? extraList.map(function(e) {
-        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni mese" : "Mese " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni mese" : "Mese " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div></div>';
       }).join("") : '<p class="help-text">Nessuna entrata extra aggiunta.</p>';
     }
 
@@ -1391,23 +1530,82 @@
       document.getElementById("varConfigList").innerHTML = state.variableExpenses.map(function(v) {
         var active = isFreqActiveInMonth(v.freq, v.startMonth, ym);
         var dtVal = getEffectiveVariableDate(v, ym);
-        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span><span>' + formatChargeDate(v, ym, dtVal) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div>';
+        var isEditing = editingId === v.id;
+        var editForm = isEditing ? (
+          '<div class="edit-box">' +
+            '<div class="form-grid">' +
+              '<div class="field"><label>Nome spesa</label><input type="text" id="editVarName_' + v.id + '" value="' + escapeHtml(v.name) + '" /></div>' +
+              '<div class="field"><label>Frequenza</label><select id="editVarFreq_' + v.id + '">' + freqOptionsHtml(v.freq) + '</select></div>' +
+              '<div class="field"><label>Mese avvio</label><input type="month" id="editVarStart_' + v.id + '" value="' + (v.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Tipo addebito</label><select id="editVarDateType_' + v.id + '">' + dateTypeOptionsHtml(v.dateType) + '</select></div>' +
+              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editVarDay_' + v.id + '" value="' + (v.fixedDay || 15) + '" /></div>' +
+              '<div class="field"><label>Metà mese</label><select id="editVarHalf_' + v.id + '">' + halfOptionsHtml(v.half) + '</select></div>' +
+            '</div>' +
+            '<div class="edit-actions">' +
+              '<button type="button" class="btn btn-fam" onclick="saveEditedVariable(\'' + v.id + '\')">Salva modifiche</button>' +
+              '<button type="button" class="btn btn-outline" onclick="cancelEdit()">Annulla</button>' +
+            '</div>' +
+          '</div>'
+        ) : "";
+
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span><span>' + formatChargeDate(v, ym, dtVal) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("fixedConfigList").innerHTML = state.fixedExpenses.map(function(f) {
         var active = isFreqActiveInMonth(f.freq, f.startMonth, ym);
-        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span><span>' + formatChargeDate(f, ym, f.varDate) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>';
+        var isEditing = editingId === f.id;
+        var editForm = isEditing ? (
+          '<div class="edit-box">' +
+            '<div class="form-grid">' +
+              '<div class="field"><label>Descrizione</label><input type="text" id="editFixedName_' + f.id + '" value="' + escapeHtml(f.name) + '" /></div>' +
+              '<div class="field"><label>Importo (€)</label><input type="number" step="0.01" id="editFixedAmt_' + f.id + '" value="' + f.amount + '" /></div>' +
+              '<div class="field"><label>Frequenza</label><select id="editFixedFreq_' + f.id + '">' + freqOptionsHtml(f.freq) + '</select></div>' +
+              '<div class="field"><label>Mese avvio</label><input type="month" id="editFixedStart_' + f.id + '" value="' + (f.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Tipo addebito</label><select id="editFixedDateType_' + f.id + '">' + dateTypeOptionsHtml(f.dateType) + '</select></div>' +
+              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editFixedDay_' + f.id + '" value="' + (f.fixedDay || 27) + '" /></div>' +
+              '<div class="field"><label>Data variabile</label><input type="date" id="editFixedVarDate_' + f.id + '" value="' + (f.varDate || "") + '" /></div>' +
+              '<div class="field"><label>Metà mese</label><select id="editFixedHalf_' + f.id + '">' + halfOptionsHtml(f.half) + '</select></div>' +
+            '</div>' +
+            '<div class="edit-actions">' +
+              '<button type="button" class="btn btn-fam" onclick="saveEditedFixed(\'' + f.id + '\')">Salva modifiche</button>' +
+              '<button type="button" class="btn btn-outline" onclick="cancelEdit()">Annulla</button>' +
+            '</div>' +
+          '</div>'
+        ) : "";
+
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span><span>' + formatChargeDate(f, ym, f.varDate) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("instConfigList").innerHTML = state.installments.map(function(i) {
-        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>';
+        var isEditing = editingId === i.id;
+        var editForm = isEditing ? (
+          '<div class="edit-box">' +
+            '<div class="form-grid">' +
+              '<div class="field"><label>Oggetto / Acquisto</label><input type="text" id="editInstName_' + i.id + '" value="' + escapeHtml(i.name) + '" /></div>' +
+              '<div class="field"><label>Importo rata (€)</label><input type="number" step="0.01" id="editInstAmt_' + i.id + '" value="' + i.amount + '" /></div>' +
+              '<div class="field"><label>Totale rate</label><input type="number" min="1" id="editInstTotal_' + i.id + '" value="' + i.total + '" /></div>' +
+              '<div class="field"><label>Rata di partenza</label><input type="number" min="1" id="editInstStartNum_' + i.id + '" value="' + (i.startInstallment || 1) + '" /></div>' +
+              '<div class="field"><label>Mese partenza</label><input type="month" id="editInstStartMonth_' + i.id + '" value="' + (i.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Tipo addebito</label><select id="editInstDateType_' + i.id + '">' + dateTypeOptionsHtml(i.dateType) + '</select></div>' +
+              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editInstDay_' + i.id + '" value="' + (i.fixedDay || 27) + '" /></div>' +
+              '<div class="field"><label>Data variabile</label><input type="date" id="editInstVarDate_' + i.id + '" value="' + (i.varDate || "") + '" /></div>' +
+              '<div class="field"><label>Metà mese</label><select id="editInstHalf_' + i.id + '">' + halfOptionsHtml(i.half) + '</select></div>' +
+            '</div>' +
+            '<div class="edit-actions">' +
+              '<button type="button" class="btn btn-fam" onclick="saveEditedInstallment(\'' + i.id + '\')">Salva modifiche</button>' +
+              '<button type="button" class="btn btn-outline" onclick="cancelEdit()">Annulla</button>' +
+            '</div>' +
+          '</div>'
+        ) : "";
+
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
     }
 
     function renderInstallmentsTab(ym) {
       document.getElementById("installmentsStatusList").innerHTML = state.installments.map(function(i) {
         var info = getInstallmentForMonth(i, ym);
-        return '<div class="item-row" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
+        return '<div class="item-block" style="padding:11px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
       }).join("");
     }
 
@@ -1580,6 +1778,7 @@
     }
 
     function deleteItem(collection, id) {
+      if (editingId === id) editingId = null;
       state[collection] = state[collection].filter(function(x) { return x.id !== id; });
       saveState();
       renderAll();
@@ -1603,6 +1802,7 @@
         try {
           var parsed = JSON.parse(reader.result);
           var base = cloneObj(defaultState);
+          editingId = null;
           state = {
             monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
             extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
