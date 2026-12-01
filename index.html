@@ -12,30 +12,20 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-
-      /* Palette colori per sezioni */
       --half1: #2563eb;
       --half1-dark: #1d4ed8;
       --half1-bg: #eff6ff;
-      --half1-border: #bfdbfe;
-
       --half2: #9333ea;
       --half2-dark: #7e22ce;
       --half2-bg: #faf5ff;
-      --half2-border: #e9d5ff;
-
       --family: #059669;
       --family-dark: #047857;
       --family-bg: #ecfdf5;
       --family-border: #a7f3d0;
-
       --amber: #d97706;
       --amber-bg: #fffbeb;
-      --amber-border: #fde68a;
-
       --danger: #dc2626;
       --danger-bg: #fef2f2;
-
       --radius: 16px;
       --nav-height: 68px;
     }
@@ -54,7 +44,6 @@
       padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 12px) + 18px);
     }
 
-    /* TOP BAR */
     header {
       background: linear-gradient(135deg, #1e3a8a 0%, #312e81 55%, #581c87 100%);
       color: #fff;
@@ -72,13 +61,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .brand h1 {
       margin: 0;
       font-size: 1.08rem;
       font-weight: 800;
-      letter-spacing: -0.01em;
     }
 
     .brand .subtitle {
@@ -108,6 +97,7 @@
       padding: 0;
       display: grid;
       place-items: center;
+      cursor: pointer;
     }
 
     .month-nav input[type="month"] {
@@ -117,9 +107,10 @@
       font-weight: 700;
       font-size: 0.95rem;
       padding: 4px;
-      width: 128px;
+      width: 136px;
       text-align: center;
       color-scheme: dark;
+      min-height: 34px;
     }
 
     main {
@@ -129,14 +120,8 @@
     }
 
     .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    .tab-panel.active { display: block; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* CARDS & GRIDS */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -145,9 +130,7 @@
     }
 
     @media (max-width: 680px) {
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
+      .kpi-grid { grid-template-columns: 1fr; }
     }
 
     .kpi-card {
@@ -202,6 +185,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .section-title h2, .section-title h3 {
@@ -210,7 +194,6 @@
       font-weight: 800;
     }
 
-    /* PILLS & BADGES */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -227,7 +210,6 @@
     .badge.ok { background: var(--family-bg); color: var(--family-dark); }
     .badge.done { background: #e2e8f0; color: #475569; }
 
-    /* SUB-TABS (dentro Spese & Rate) */
     .sub-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -258,7 +240,6 @@
     .sub-panel { display: none; }
     .sub-panel.active { display: block; }
 
-    /* FORMS (16px font-size evita zoom su iOS/Android) */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -288,12 +269,6 @@
       background: #f8fafc;
       color: var(--text);
       width: 100%;
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--half1);
-      background: #fff;
     }
 
     button.btn {
@@ -330,7 +305,6 @@
       min-height: 34px;
     }
 
-    /* LIST ITEMS (mobile friendly invece di tabelle larghe) */
     .item-list {
       display: flex;
       flex-direction: column;
@@ -383,7 +357,6 @@
       font-size: 0.98rem;
     }
 
-    /* VARIABLE EXPENSE INPUT ROW */
     .var-input-row {
       display: flex;
       align-items: center;
@@ -403,7 +376,6 @@
       background: #fff;
     }
 
-    /* SPLIT BOX */
     .split-box {
       border-radius: 12px;
       padding: 12px;
@@ -420,9 +392,7 @@
     }
 
     @media (max-width: 480px) {
-      .split-cards {
-        grid-template-columns: 1fr;
-      }
+      .split-cards { grid-template-columns: 1fr; }
     }
 
     .mini-box {
@@ -453,7 +423,6 @@
     .pos { color: var(--family-dark); }
     .neg { color: var(--danger); }
 
-    /* PROGRESS BAR RATE */
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -475,7 +444,6 @@
       margin: 4px 0 0;
     }
 
-    /* BOTTOM NAVIGATION BAR */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -512,10 +480,7 @@
       line-height: 1;
     }
 
-    .nav-item.active {
-      color: var(--half1);
-    }
-
+    .nav-item.active { color: var(--half1); }
     .nav-item.active::before {
       content: "";
       position: absolute;
@@ -552,11 +517,9 @@
   </header>
 
   <main>
-    <!-- ==================== SCHEDA 1: PANORAMICA MESE ==================== -->
     <section id="tab-overview" class="tab-panel active">
       <div class="kpi-grid" id="topKpis"></div>
 
-      <!-- PRIMA META -->
       <div class="card accent-h1">
         <div class="section-title">
           <h2>1ª Metà (dal 15) — Fabio</h2>
@@ -568,7 +531,6 @@
         <div class="split-box" id="splitHalf1"></div>
       </div>
 
-      <!-- SECONDA META -->
       <div class="card accent-h2">
         <div class="section-title">
           <h2>2ª Metà (dal 27) — Rosaria</h2>
@@ -580,7 +542,6 @@
         <div class="split-box" id="splitHalf2"></div>
       </div>
 
-      <!-- DETTAGLIO USCITE MESE -->
       <div class="card">
         <div class="section-title">
           <h3>Riepilogo completo uscite del mese</h3>
@@ -590,7 +551,6 @@
       </div>
     </section>
 
-    <!-- ==================== SCHEDA 2: ENTRATE & STORICO ==================== -->
     <section id="tab-income" class="tab-panel">
       <div class="card accent-fam">
         <div class="section-title">
@@ -659,7 +619,6 @@
       </div>
     </section>
 
-    <!-- ==================== SCHEDA 3: SPESE & RATE (CON SOTTO-SCHEDE) ==================== -->
     <section id="tab-expenses" class="tab-panel">
       <div class="sub-tabs">
         <button type="button" class="sub-tab-btn active" data-subtab="sub-var">Variabili / Bollette</button>
@@ -667,7 +626,6 @@
         <button type="button" class="sub-tab-btn" data-subtab="sub-inst">Acquisti a Rate</button>
       </div>
 
-      <!-- SOTTO-SCHEDA A: SPESE FISSE VARIABILI -->
       <div id="sub-var" class="sub-panel active">
         <div class="card accent-amber">
           <div class="section-title">
@@ -703,7 +661,6 @@
         </div>
       </div>
 
-      <!-- SOTTO-SCHEDA B: RATE FISSE -->
       <div id="sub-fixed" class="sub-panel">
         <div class="card accent-h1">
           <div class="section-title">
@@ -724,4 +681,772 @@
                 <option value="2">2ª Metà (dal 27)</option>
                 <option value="1">1ª Metà (dal 15)</option>
               </select>
- 
+            </div>
+          </div>
+          <button type="button" class="btn btn-h1" onclick="addFixedExpense()">+ Aggiungi Rata Fissa</button>
+          <div class="item-list" id="fixedConfigList"></div>
+        </div>
+      </div>
+
+      <div id="sub-inst" class="sub-panel">
+        <div class="card accent-h2">
+          <div class="section-title">
+            <h2>Nuovo Acquisto a Rate</h2>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Oggetto / Acquisto</label>
+              <input type="text" id="instName" placeholder="Es. Asciugatrice / PC" />
+            </div>
+            <div class="field">
+              <label>Importo singola rata (€)</label>
+              <input type="number" step="0.01" id="instAmount" placeholder="19.74" />
+            </div>
+            <div class="field">
+              <label>Numero totale rate</label>
+              <input type="number" min="1" step="1" id="instTotal" placeholder="24" />
+            </div>
+            <div class="field">
+              <label>Rata di partenza (es. 1, 4, 16)</label>
+              <input type="number" min="1" step="1" id="instStartInstallment" value="1" />
+            </div>
+            <div class="field">
+              <label>Mese della rata di partenza</label>
+              <input type="month" id="instStartMonth" value="2027-01" />
+            </div>
+            <div class="field">
+              <label>Metà mese</label>
+              <select id="instHalf">
+                <option value="2">2ª Metà (dal 27)</option>
+                <option value="1">1ª Metà (dal 15)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="btn btn-h2" onclick="addInstallment()">+ Aggiungi Acquisto a Rate</button>
+          <div class="item-list" id="instConfigList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-installments" class="tab-panel">
+      <div class="card accent-h2">
+        <div class="section-title">
+          <h2>Avanzamento Rate Acquisti</h2>
+          <span class="badge h2" id="instMonthBadge">2027-01</span>
+        </div>
+        <p class="help-text">Monitora automaticamente il numero di rata raggiunto nel mese selezionato.</p>
+        <div class="item-list" id="installmentsStatusList"></div>
+      </div>
+    </section>
+
+    <section id="tab-split" class="tab-panel">
+      <div class="card accent-fam">
+        <div class="section-title">
+          <h2>Divisione Residuo &amp; Rimanenza Famiglia</h2>
+        </div>
+        <p class="help-text">Scegli se ripartire il residuo netto in percentuale oppure assegnando importi fissi a Fabio e Rosaria: la differenza resta come fondo utile per la famiglia.</p>
+
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field">
+            <label>Modalità di divisione</label>
+            <select id="splitMode" onchange="toggleSplitModeFields()">
+              <option value="percent">Percentuale (%)</option>
+              <option value="fixed">Importi manuali (€)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="splitPercentFields" class="form-grid">
+          <div class="field">
+            <label>Quota Fabio (%)</label>
+            <input type="number" min="0" max="100" step="0.1" id="splitFabioPct" />
+          </div>
+          <div class="field">
+            <label>Quota Rosaria (%)</label>
+            <input type="number" min="0" max="100" step="0.1" id="splitRosariaPct" />
+          </div>
+        </div>
+
+        <div id="splitFixedFields" class="form-grid" style="display:none;">
+          <div class="field">
+            <label>Importo per Fabio (€)</label>
+            <input type="number" min="0" step="0.01" id="splitFabioAmt" placeholder="450.00" />
+          </div>
+          <div class="field">
+            <label>Importo per Rosaria (€)</label>
+            <input type="number" min="0" step="0.01" id="splitRosariaAmt" placeholder="850.00" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-fam" onclick="saveSplitConfig()">Salva Regola Divisione</button>
+        <div class="split-box" id="configSplitPreview"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <h3>Backup Dati (JSON)</h3>
+        </div>
+        <p class="help-text">Esporta periodicamente i dati per salvarli su Drive, iCloud o nel tuo repository GitHub.</p>
+        <div class="form-grid" style="margin-top:10px;">
+          <button type="button" class="btn btn-h1" onclick="exportData()">Esporta Backup JSON</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importa Backup JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Menu principale">
+    <button type="button" class="nav-item active" data-tab="tab-overview">
+      <span class="icon">📊</span>
+      <span>Mese</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-income">
+      <span class="icon">💶</span>
+      <span>Entrate</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-expenses">
+      <span class="icon">🧾</span>
+      <span>Spese</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-installments">
+      <span class="icon">📅</span>
+      <span>Rate</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-split">
+      <span class="icon">⚖️</span>
+      <span>Divisione</span>
+    </button>
+  </nav>
+
+  <script>
+    var STORAGE_KEY = "famiglia_spese_bimensili_v5";
+
+    var defaultState = {
+      monthlyIncomeHistory: {
+        "2027-01": { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 }
+      },
+      extraIncomes: [],
+      split: {
+        mode: "percent",
+        fabioPct: 50,
+        rosariaPct: 50,
+        fabioAmt: 450,
+        rosariaAmt: 850
+      },
+      variableExpenses: [
+        { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2027-01", half: 1 },
+        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2027-01", half: 2 },
+        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2027-01", half: 1 }
+      ],
+      fixedExpenses: [
+        { id: "f1", name: "Prestito", amount: 203.00, half: 2 }
+      ],
+      installments: [
+        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2027-01", half: 2 },
+        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2027-01", half: 2 },
+        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2027-01", half: 2 },
+        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2027-01", half: 2 }
+      ],
+      monthlyVariableValues: {
+        "2027-01": { v1: 125.45, v2: 5.00, v3: 21.94 }
+      }
+    };
+
+    function cloneObj(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function normalizeHistory(rawHistory, legacyIncome) {
+      var history = {};
+      if (rawHistory && typeof rawHistory === "object") {
+        var keys = Object.keys(rawHistory);
+        for (var i = 0; i < keys.length; i++) {
+          var ym = keys[i];
+          var row = rawHistory[ym] || {};
+          history[ym] = {
+            fabio: Number(row.fabio || 0),
+            assegno: Number(row.assegno || 0),
+            rosaria: Number(row.rosaria !== undefined ? row.rosaria : (row.compagna || 0)),
+            altro: Number(row.altro || 0)
+          };
+        }
+      }
+      if (!Object.keys(history).length && legacyIncome) {
+        history["2027-01"] = {
+          fabio: Number(legacyIncome.fabio || 1700),
+          assegno: Number(legacyIncome.assegno || 408),
+          rosaria: Number(legacyIncome.rosaria !== undefined ? legacyIncome.rosaria : (legacyIncome.compagna || 2000)),
+          altro: Number(legacyIncome.altro || 0)
+        };
+      }
+      return Object.keys(history).length ? history : cloneObj(defaultState.monthlyIncomeHistory);
+    }
+
+    function normalizeSplit(rawSplit) {
+      var s = rawSplit || {};
+      return {
+        mode: s.mode || "percent",
+        fabioPct: Number(s.fabioPct !== undefined ? s.fabioPct : 50),
+        rosariaPct: Number(s.rosariaPct !== undefined ? s.rosariaPct : (s.compagnaPct !== undefined ? s.compagnaPct : 50)),
+        fabioAmt: Number(s.fabioAmt !== undefined ? s.fabioAmt : 450),
+        rosariaAmt: Number(s.rosariaAmt !== undefined ? s.rosariaAmt : (s.compagnaAmt !== undefined ? s.compagnaAmt : 850))
+      };
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneObj(defaultState);
+        var parsed = JSON.parse(raw);
+        var base = cloneObj(defaultState);
+        return {
+          monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
+          extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
+          split: normalizeSplit(parsed.split),
+          variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
+          fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
+          installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
+          monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues
+        };
+      } catch (e) {
+        return cloneObj(defaultState);
+      }
+    }
+
+    var state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getSelectedMonth() {
+      var el = document.getElementById("monthPicker");
+      return (el && el.value) ? el.value : "2027-01";
+    }
+
+    function shiftMonth(delta) {
+      var parts = getSelectedMonth().split("-");
+      var y = parseInt(parts[0], 10);
+      var m = parseInt(parts[1], 10);
+      var d = new Date(y, m - 1 + delta, 1);
+      var nextYM = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      document.getElementById("monthPicker").value = nextYM;
+      syncIncomeInputsForSelectedMonth();
+      renderAll();
+    }
+
+    function getIncomeForMonth(ym) {
+      if (state.monthlyIncomeHistory[ym]) {
+        return {
+          fabio: state.monthlyIncomeHistory[ym].fabio,
+          assegno: state.monthlyIncomeHistory[ym].assegno,
+          rosaria: state.monthlyIncomeHistory[ym].rosaria,
+          altro: state.monthlyIncomeHistory[ym].altro,
+          isSavedInHistory: true
+        };
+      }
+      var sortedMonths = Object.keys(state.monthlyIncomeHistory).sort();
+      var priorMonths = sortedMonths.filter(function(m) { return m <= ym; });
+      var fallbackKey = priorMonths.length ? priorMonths[priorMonths.length - 1] : sortedMonths[sortedMonths.length - 1];
+      var base = fallbackKey ? state.monthlyIncomeHistory[fallbackKey] : { fabio: 1700, assegno: 408, rosaria: 2000, altro: 0 };
+      return {
+        fabio: base.fabio,
+        assegno: base.assegno,
+        rosaria: base.rosaria,
+        altro: base.altro,
+        isSavedInHistory: false
+      };
+    }
+
+    function monthDiff(fromYM, toYM) {
+      var p1 = fromYM.split("-");
+      var p2 = toYM.split("-");
+      return (parseInt(p2[0], 10) - parseInt(p1[0], 10)) * 12 + (parseInt(p2[1], 10) - parseInt(p1[1], 10));
+    }
+
+    function isVariableActiveInMonth(item, ym) {
+      var diff = monthDiff(item.startMonth || "2027-01", ym);
+      if (diff < 0) return false;
+      if (item.freq === "monthly") return true;
+      return diff % 2 === 0;
+    }
+
+    function getInstallmentForMonth(inst, ym) {
+      var diff = monthDiff(inst.startMonth || "2027-01", ym);
+      if (diff < 0) {
+        return { active: false, current: 0, pct: 0, status: "Non avviata" };
+      }
+      var current = Number(inst.startInstallment || 1) + diff;
+      var total = Number(inst.total || 1);
+      if (current > total) {
+        return { active: false, current: total, pct: 100, status: "Completata (" + total + "/" + total + ")" };
+      }
+      return {
+        active: true,
+        current: current,
+        pct: Math.round((current / total) * 100),
+        status: "Rata " + current + "/" + total
+      };
+    }
+
+    function getExtraIncomesForHalf(half, ym) {
+      return (state.extraIncomes || []).filter(function(e) {
+        if (Number(e.half) !== Number(half)) return false;
+        if (e.scope === "always") return true;
+        return e.month === ym;
+      });
+    }
+
+    function computeSplit(residual) {
+      if (state.split.mode === "fixed") {
+        var fAmt = Number(state.split.fabioAmt || 0);
+        var rAmt = Number(state.split.rosariaAmt || 0);
+        return {
+          modeLabel: "Importi manuali",
+          fabio: fAmt,
+          rosaria: rAmt,
+          familyRemainder: residual - (fAmt + rAmt)
+        };
+      }
+      var fPct = Number(state.split.fabioPct || 0);
+      var rPct = Number(state.split.rosariaPct || 0);
+      var fPayout = residual * (fPct / 100);
+      var rPayout = residual * (rPct / 100);
+      return {
+        modeLabel: fPct + "% Fabio / " + rPct + "% Rosaria",
+        fabio: fPayout,
+        rosaria: rPayout,
+        familyRemainder: residual - (fPayout + rPayout)
+      };
+    }
+
+    function fmtEur(n) {
+      return Number(n || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+    }
+
+    function toggleSplitModeFields() {
+      var mode = document.getElementById("splitMode").value;
+      document.getElementById("splitPercentFields").style.display = mode === "percent" ? "grid" : "none";
+      document.getElementById("splitFixedFields").style.display = mode === "fixed" ? "grid" : "none";
+    }
+
+    function syncIncomeInputsForSelectedMonth() {
+      var ym = getSelectedMonth();
+      var inc = getIncomeForMonth(ym);
+      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
+      document.getElementById("incFabio").value = inc.fabio;
+      document.getElementById("incAssegno").value = inc.assegno;
+      document.getElementById("incRosaria").value = inc.rosaria;
+      document.getElementById("incAltro").value = inc.altro;
+    }
+
+    function sumBy(arr, fn) {
+      var tot = 0;
+      for (var i = 0; i < arr.length; i++) tot += Number(fn(arr[i]) || 0);
+      return tot;
+    }
+
+    function renderAll() {
+      var ym = getSelectedMonth();
+      var inc = getIncomeForMonth(ym);
+      var monthVarMap = state.monthlyVariableValues[ym] || {};
+
+      document.getElementById("detailMonthBadge").textContent = ym;
+      document.getElementById("instMonthBadge").textContent = ym;
+
+      var extra1 = getExtraIncomesForHalf(1, ym);
+      var extra2 = getExtraIncomesForHalf(2, ym);
+      var extraTotal1 = sumBy(extra1, function(e) { return e.amount; });
+      var extraTotal2 = sumBy(extra2, function(e) { return e.amount; });
+
+      var inc1 = Number(inc.fabio || 0) + Number(inc.assegno || 0) + extraTotal1;
+      var inc2 = Number(inc.rosaria || 0) + Number(inc.altro || 0) + extraTotal2;
+
+      var activeVar1 = state.variableExpenses.filter(function(v) { return Number(v.half) === 1 && isVariableActiveInMonth(v, ym); });
+      var activeVar2 = state.variableExpenses.filter(function(v) { return Number(v.half) === 2 && isVariableActiveInMonth(v, ym); });
+      var varTotal1 = sumBy(activeVar1, function(v) { return monthVarMap[v.id]; });
+      var varTotal2 = sumBy(activeVar2, function(v) { return monthVarMap[v.id]; });
+
+      var fixed1 = state.fixedExpenses.filter(function(f) { return Number(f.half) === 1; });
+      var fixed2 = state.fixedExpenses.filter(function(f) { return Number(f.half) === 2; });
+      var fixedTotal1 = sumBy(fixed1, function(f) { return f.amount; });
+      var fixedTotal2 = sumBy(fixed2, function(f) { return f.amount; });
+
+      var instActive1 = state.installments
+        .filter(function(i) { return Number(i.half) === 1; })
+        .map(function(i) { return { item: i, info: getInstallmentForMonth(i, ym) }; })
+        .filter(function(x) { return x.info.active; });
+
+      var instActive2 = state.installments
+        .filter(function(i) { return Number(i.half) === 2; })
+        .map(function(i) { return { item: i, info: getInstallmentForMonth(i, ym) }; })
+        .filter(function(x) { return x.info.active; });
+
+      var instTotal1 = sumBy(instActive1, function(x) { return x.item.amount; });
+      var instTotal2 = sumBy(instActive2, function(x) { return x.item.amount; });
+
+      var expTotal1 = varTotal1 + fixedTotal1 + instTotal1;
+      var expTotal2 = varTotal2 + fixedTotal2 + instTotal2;
+
+      var res1 = inc1 - expTotal1;
+      var res2 = inc2 - expTotal2;
+      var totalRes = res1 + res2;
+
+      var split1 = computeSplit(res1);
+      var split2 = computeSplit(res2);
+      var totalFamilyRemainder = split1.familyRemainder + split2.familyRemainder;
+
+      document.getElementById("topKpis").innerHTML =
+        '<div class="kpi-card ' + (res1 >= 0 ? "h1" : "neg-card") + '">' +
+          '<div class="kpi-label">Residuo 1ª Metà (dal 15)</div>' +
+          '<div class="kpi-value">' + fmtEur(res1) + '</div>' +
+          '<div class="kpi-sub">Entrate ' + fmtEur(inc1) + ' − Uscite ' + fmtEur(expTotal1) + '</div>' +
+        '</div>' +
+        '<div class="kpi-card ' + (res2 >= 0 ? "h2" : "neg-card") + '">' +
+          '<div class="kpi-label">Residuo 2ª Metà (dal 27)</div>' +
+          '<div class="kpi-value">' + fmtEur(res2) + '</div>' +
+          '<div class="kpi-sub">Entrate ' + fmtEur(inc2) + ' − Uscite ' + fmtEur(expTotal2) + '</div>' +
+        '</div>' +
+        '<div class="kpi-card ' + (totalFamilyRemainder >= 0 ? "fam" : "neg-card") + '">' +
+          '<div class="kpi-label">Rimanenza Famiglia (' + ym + ')</div>' +
+          '<div class="kpi-value">' + fmtEur(totalFamilyRemainder) + '</div>' +
+          '<div class="kpi-sub">Su residuo totale ' + fmtEur(totalRes) + '</div>' +
+        '</div>';
+
+      var extra1Text = extraTotal1 > 0 ? " + Extra " + fmtEur(extraTotal1) : "";
+      var extra2Text = extraTotal2 > 0 ? " + Extra " + fmtEur(extraTotal2) : "";
+
+      document.getElementById("half1Summary").innerHTML =
+        '<div class="item-meta"><span>Entrate: <strong>' + fmtEur(inc1) + '</strong> (Fabio ' + fmtEur(inc.fabio) + ' + Assegno ' + fmtEur(inc.assegno) + extra1Text + ')</span></div>' +
+        '<div class="item-meta" style="margin-top:4px;"><span>Fisse: <strong>' + fmtEur(fixedTotal1) + '</strong></span> • <span>Rate: <strong>' + fmtEur(instTotal1) + '</strong></span> • <span>Variabili: <strong>' + fmtEur(varTotal1) + '</strong></span></div>';
+
+      document.getElementById("varInputsHalf1").innerHTML = renderVariableInputsHtml(activeVar1, monthVarMap, ym);
+      document.getElementById("splitHalf1").innerHTML = renderSplitHtml("1ª Metà", split1);
+
+      document.getElementById("half2Summary").innerHTML =
+        '<div class="item-meta"><span>Entrate: <strong>' + fmtEur(inc2) + '</strong> (Rosaria ' + fmtEur(inc.rosaria) + ' + Altro ' + fmtEur(inc.altro) + extra2Text + ')</span></div>' +
+        '<div class="item-meta" style="margin-top:4px;"><span>Fisse: <strong>' + fmtEur(fixedTotal2) + '</strong></span> • <span>Rate: <strong>' + fmtEur(instTotal2) + '</strong></span> • <span>Variabili: <strong>' + fmtEur(varTotal2) + '</strong></span></div>';
+
+      document.getElementById("varInputsHalf2").innerHTML = renderVariableInputsHtml(activeVar2, monthVarMap, ym);
+      document.getElementById("splitHalf2").innerHTML = renderSplitHtml("2ª Metà", split2);
+
+      var rows = [];
+      activeVar1.forEach(function(v) { rows.push({ half: "1ª Metà", halfClass: "", type: v.freq === "bimonthly" ? "Bimestrale" : "Variabile", name: v.name, amount: Number(monthVarMap[v.id] || 0) }); });
+      fixed1.forEach(function(f) { rows.push({ half: "1ª Metà", halfClass: "", type: "Rata Fissa", name: f.name, amount: Number(f.amount || 0) }); });
+      instActive1.forEach(function(x) { rows.push({ half: "1ª Metà", halfClass: "", type: x.info.status, name: x.item.name, amount: Number(x.item.amount || 0) }); });
+      activeVar2.forEach(function(v) { rows.push({ half: "2ª Metà", halfClass: "h2", type: v.freq === "bimonthly" ? "Bimestrale" : "Variabile", name: v.name, amount: Number(monthVarMap[v.id] || 0) }); });
+      fixed2.forEach(function(f) { rows.push({ half: "2ª Metà", halfClass: "h2", type: "Rata Fissa", name: f.name, amount: Number(f.amount || 0) }); });
+      instActive2.forEach(function(x) { rows.push({ half: "2ª Metà", halfClass: "h2", type: x.info.status, name: x.item.name, amount: Number(x.item.amount || 0) }); });
+
+      document.getElementById("monthExpensesDetail").innerHTML = rows.length
+        ? '<div class="item-list">' + rows.map(function(r) {
+            return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + r.type + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div>';
+          }).join("") + '</div>'
+        : '<p class="help-text">Nessuna uscita configurata per questo mese.</p>';
+
+      renderIncomeTab(ym, inc);
+      renderExpensesTab(ym);
+      renderInstallmentsTab(ym);
+      renderSplitTab(ym, res1, split1);
+    }
+
+    function renderVariableInputsHtml(list, monthVarMap, ym) {
+      if (!list.length) {
+        return '<p class="help-text">Nessuna spesa variabile attiva in questa metà per ' + ym + '.</p>';
+      }
+      return list.map(function(v) {
+        var val = monthVarMap[v.id] !== undefined ? monthVarMap[v.id] : "";
+        var freqBadge = v.freq === "bimonthly" ? '<span class="badge warn">Bimestrale</span>' : '<span class="badge">Mensile</span>';
+        return '<div class="var-input-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta">' + freqBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + val + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>';
+      }).join("");
+    }
+
+    function renderSplitHtml(label, split) {
+      return '<div class="item-meta"><strong>Ripartizione ' + label + '</strong> (' + split.modeLabel + ')</div>' +
+        '<div class="split-cards">' +
+          '<div class="mini-box"><div class="lbl">Fabio</div><div class="val">' + fmtEur(split.fabio) + '</div></div>' +
+          '<div class="mini-box"><div class="lbl">Rosaria</div><div class="val">' + fmtEur(split.rosaria) + '</div></div>' +
+          '<div class="mini-box fam"><div class="lbl">Famiglia</div><div class="val ' + (split.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split.familyRemainder) + '</div></div>' +
+        '</div>';
+    }
+
+    function updateMonthlyVariable(ym, varId, value) {
+      if (!state.monthlyVariableValues[ym]) state.monthlyVariableValues[ym] = {};
+      state.monthlyVariableValues[ym][varId] = value === "" ? 0 : Number(value);
+      saveState();
+      renderAll();
+    }
+
+    function renderIncomeTab(ym, inc) {
+      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
+
+      var historyMonths = Object.keys(state.monthlyIncomeHistory).sort().reverse();
+      document.getElementById("incomeHistoryList").innerHTML = historyMonths.length ? historyMonths.map(function(m) {
+        var row = state.monthlyIncomeHistory[m];
+        var tot = Number(row.fabio || 0) + Number(row.assegno || 0) + Number(row.rosaria || 0) + Number(row.altro || 0);
+        return '<div class="item-row"><div class="item-info"><span class="item-title">' + m + ' • Totale ' + fmtEur(tot) + '</span><div class="item-meta">Fabio ' + fmtEur(row.fabio) + ' + Ass. ' + fmtEur(row.assegno) + ' | Rosaria ' + fmtEur(row.rosaria) + ' + Altro ' + fmtEur(row.altro) + '</div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteMonthHistory(\'' + m + '\')">Elimina</button></div></div>';
+      }).join("") : '<p class="help-text">Nessun mese salvato ancora nello storico.</p>';
+
+      var extraList = state.extraIncomes || [];
+      document.getElementById("extraIncomeList").innerHTML = extraList.length ? extraList.map(function(e) {
+        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni mese" : "Mese " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div>';
+      }).join("") : '<p class="help-text">Nessuna entrata extra aggiunta.</p>';
+    }
+
+    function renderExpensesTab(ym) {
+      document.getElementById("varConfigList").innerHTML = state.variableExpenses.map(function(v) {
+        var active = isVariableActiveInMonth(v, ym);
+        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>' + (v.freq === "bimonthly" ? "Bimestrale (da " + v.startMonth + ")" : "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div>';
+      }).join("");
+
+      document.getElementById("fixedConfigList").innerHTML = state.fixedExpenses.map(function(f) {
+        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>';
+      }).join("");
+
+      document.getElementById("instConfigList").innerHTML = state.installments.map(function(i) {
+        return '<div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>';
+      }).join("");
+    }
+
+    function renderInstallmentsTab(ym) {
+      document.getElementById("installmentsStatusList").innerHTML = state.installments.map(function(i) {
+        var info = getInstallmentForMonth(i, ym);
+        return '<div class="item-row" style="flex-direction:column;align-items:stretch;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
+      }).join("");
+    }
+
+    function renderSplitTab(ym, res1, split1) {
+      document.getElementById("splitMode").value = state.split.mode || "percent";
+      document.getElementById("splitFabioPct").value = state.split.fabioPct;
+      document.getElementById("splitRosariaPct").value = state.split.rosariaPct;
+      document.getElementById("splitFabioAmt").value = state.split.fabioAmt;
+      document.getElementById("splitRosariaAmt").value = state.split.rosariaAmt;
+      toggleSplitModeFields();
+
+      document.getElementById("configSplitPreview").innerHTML =
+        '<div class="item-title" style="font-size:0.9rem;">Anteprima 1ª metà (' + ym + ')</div>' +
+        '<p class="help-text">Residuo netto <strong>' + fmtEur(res1) + '</strong> → Fabio <strong>' + fmtEur(split1.fabio) + '</strong> • Rosaria <strong>' + fmtEur(split1.rosaria) + '</strong> • Rimanenza Famiglia: <strong class="' + (split1.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split1.familyRemainder) + '</strong>.</p>';
+    }
+
+    function saveMonthIncome() {
+      var ym = getSelectedMonth();
+      state.monthlyIncomeHistory[ym] = {
+        fabio: Number(document.getElementById("incFabio").value || 0),
+        assegno: Number(document.getElementById("incAssegno").value || 0),
+        rosaria: Number(document.getElementById("incRosaria").value || 0),
+        altro: Number(document.getElementById("incAltro").value || 0)
+      };
+      saveState();
+      renderAll();
+      alert("Entrate salvate nello storico per " + ym + ".");
+    }
+
+    function deleteMonthHistory(ym) {
+      delete state.monthlyIncomeHistory[ym];
+      saveState();
+      syncIncomeInputsForSelectedMonth();
+      renderAll();
+    }
+
+    function addExtraIncome() {
+      var desc = document.getElementById("extraIncDesc").value.trim();
+      var amount = Number(document.getElementById("extraIncAmount").value || 0);
+      var scope = document.getElementById("extraIncScope").value;
+      var half = Number(document.getElementById("extraIncHalf").value);
+      var ym = getSelectedMonth();
+
+      if (!desc || amount <= 0) {
+        alert("Inserisci descrizione e importo valido.");
+        return;
+      }
+
+      if (!Array.isArray(state.extraIncomes)) state.extraIncomes = [];
+      state.extraIncomes.push({
+        id: "e_" + Date.now(),
+        desc: desc,
+        amount: amount,
+        scope: scope,
+        month: scope === "month" ? ym : null,
+        half: half
+      });
+
+      document.getElementById("extraIncDesc").value = "";
+      document.getElementById("extraIncAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function saveSplitConfig() {
+      var mode = document.getElementById("splitMode").value;
+      var fabioPct = Number(document.getElementById("splitFabioPct").value || 0);
+      var rosariaPct = Number(document.getElementById("splitRosariaPct").value || 0);
+      var fabioAmt = Number(document.getElementById("splitFabioAmt").value || 0);
+      var rosariaAmt = Number(document.getElementById("splitRosariaAmt").value || 0);
+
+      if (mode === "percent" && (fabioPct + rosariaPct) > 100) {
+        alert("La somma delle percentuali non può superare il 100%.");
+        return;
+      }
+
+      state.split = { mode: mode, fabioPct: fabioPct, rosariaPct: rosariaPct, fabioAmt: fabioAmt, rosariaAmt: rosariaAmt };
+      saveState();
+      renderAll();
+      alert("Regola di divisione salvata.");
+    }
+
+    function addVariableExpense() {
+      var name = document.getElementById("varName").value.trim();
+      if (!name) {
+        alert("Inserisci il nome della spesa.");
+        return;
+      }
+      state.variableExpenses.push({
+        id: "v_" + Date.now(),
+        name: name,
+        freq: document.getElementById("varFreq").value,
+        startMonth: document.getElementById("varStartMonth").value || getSelectedMonth(),
+        half: Number(document.getElementById("varHalf").value)
+      });
+      document.getElementById("varName").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addFixedExpense() {
+      var name = document.getElementById("fixedName").value.trim();
+      var amount = Number(document.getElementById("fixedAmount").value || 0);
+      if (!name || amount <= 0) {
+        alert("Inserisci descrizione e importo valido.");
+        return;
+      }
+      state.fixedExpenses.push({
+        id: "f_" + Date.now(),
+        name: name,
+        amount: amount,
+        half: Number(document.getElementById("fixedHalf").value)
+      });
+      document.getElementById("fixedName").value = "";
+      document.getElementById("fixedAmount").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addInstallment() {
+      var name = document.getElementById("instName").value.trim();
+      var amount = Number(document.getElementById("instAmount").value || 0);
+      var total = parseInt(document.getElementById("instTotal").value, 10);
+      var startInstallment = parseInt(document.getElementById("instStartInstallment").value, 10) || 1;
+      var startMonth = document.getElementById("instStartMonth").value || getSelectedMonth();
+      var half = Number(document.getElementById("instHalf").value);
+
+      if (!name || amount <= 0 || !total || total < 1) {
+        alert("Compila nome, importo rata e numero totale rate.");
+        return;
+      }
+      if (startInstallment < 1 || startInstallment > total) {
+        alert("La rata di partenza deve essere compresa tra 1 e il totale.");
+        return;
+      }
+
+      state.installments.push({
+        id: "i_" + Date.now(),
+        name: name,
+        amount: amount,
+        total: total,
+        startInstallment: startInstallment,
+        startMonth: startMonth,
+        half: half
+      });
+
+      document.getElementById("instName").value = "";
+      document.getElementById("instAmount").value = "";
+      document.getElementById("instTotal").value = "";
+      document.getElementById("instStartInstallment").value = "1";
+      saveState();
+      renderAll();
+    }
+
+    function deleteItem(collection, id) {
+      state[collection] = state[collection].filter(function(x) { return x.id !== id; });
+      saveState();
+      renderAll();
+    }
+
+    function exportData() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "spese-familiari-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          var parsed = JSON.parse(reader.result);
+          var base = cloneObj(defaultState);
+          state = {
+            monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
+            extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
+            split: normalizeSplit(parsed.split),
+            variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
+            fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
+            installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
+            monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues
+          };
+          saveState();
+          syncIncomeInputsForSelectedMonth();
+          renderAll();
+          alert("Backup importato correttamente.");
+        } catch (e) {
+          alert("File JSON non valido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.querySelectorAll(".nav-item").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".nav-item").forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".tab-panel").forEach(function(p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".sub-tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".sub-tab-btn").forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".sub-panel").forEach(function(p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.subtab).classList.add("active");
+      });
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", function() {
+      syncIncomeInputsForSelectedMonth();
+      renderAll();
+    });
+
+    syncIncomeInputsForSelectedMonth();
+    renderAll();
+  </script>
+</body>
+</html>
