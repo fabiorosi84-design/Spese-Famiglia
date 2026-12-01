@@ -194,6 +194,35 @@
       font-weight: 800;
     }
 
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .filter-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 34px;
+    }
+
+    .filter-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -205,6 +234,7 @@
       color: var(--half1-dark);
     }
 
+    .badge.date { background: #e0f2fe; color: #0369a1; }
     .badge.h2 { background: var(--half2-bg); color: var(--half2-dark); }
     .badge.warn { background: var(--amber-bg); color: var(--amber); }
     .badge.ok { background: var(--family-bg); color: var(--family-dark); }
@@ -343,7 +373,7 @@
     .item-info {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       min-width: 0;
       flex: 1 1 200px;
     }
@@ -602,6 +632,15 @@
         <div class="section-title">
           <h3>Riepilogo completo uscite del mese</h3>
           <span class="badge done" id="detailMonthBadge">2026-12</span>
+        </div>
+        <div class="filter-bar" id="overviewFilters">
+          <button type="button" class="filter-btn active" data-sort="date_asc" onclick="setOverviewSort('date_asc')">Data ↑</button>
+          <button type="button" class="filter-btn" data-sort="date_desc" onclick="setOverviewSort('date_desc')">Data ↓</button>
+          <button type="button" class="filter-btn" data-sort="amount_desc" onclick="setOverviewSort('amount_desc')">Importo ↓</button>
+          <button type="button" class="filter-btn" data-sort="amount_asc" onclick="setOverviewSort('amount_asc')">Importo ↑</button>
+          <button type="button" class="filter-btn" data-half="all" onclick="setOverviewHalf('all')">Tutte</button>
+          <button type="button" class="filter-btn" data-half="1" onclick="setOverviewHalf('1')">1ª Metà</button>
+          <button type="button" class="filter-btn" data-half="2" onclick="setOverviewHalf('2')">2ª Metà</button>
         </div>
         <div id="monthExpensesDetail"></div>
       </div>
@@ -934,9 +973,11 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v9";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v10";
     var START_YM = "2026-12";
     var editingId = null;
+    var overviewSort = "date_asc";
+    var overviewHalf = "all";
 
     var FREQ_LABELS = {
       monthly: "Mensile",
@@ -986,6 +1027,52 @@
         "2026-12": { v2: "2026-12-28", v3: "2026-12-21" }
       }
     };
+
+    function toDotDateFromIso(isoStr) {
+      if (!isoStr || typeof isoStr !== "string") return "";
+      var p = isoStr.split("-");
+      if (p.length !== 3) return isoStr;
+      return String(p[2]).padStart(2, "0") + "." + String(p[1]).padStart(2, "0") + "." + p[0];
+    }
+
+    function getChargeIsoDate(item, ym, overrideDate) {
+      if (item.dateType === "variable") {
+        var dt = overrideDate || item.varDate || "";
+        if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt;
+        return buildDateInMonth(ym, item.fixedDay || 28);
+      }
+      return buildDateInMonth(ym, item.fixedDay || 1);
+    }
+
+    function formatChargeDate(item, ym, overrideDate) {
+      if (item.dateType === "variable") {
+        var dt = overrideDate || item.varDate || "";
+        return dt ? toDotDateFromIso(dt) : "Data da impostare";
+      }
+      var iso = buildDateInMonth(ym, item.fixedDay || 1);
+      return toDotDateFromIso(iso);
+    }
+
+    function setOverviewSort(mode) {
+      overviewSort = mode;
+      updateFilterButtons();
+      renderAll();
+    }
+
+    function setOverviewHalf(halfVal) {
+      overviewHalf = halfVal;
+      updateFilterButtons();
+      renderAll();
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll("#overviewFilters .filter-btn[data-sort]").forEach(function(btn) {
+        btn.classList.toggle("active", btn.dataset.sort === overviewSort);
+      });
+      document.querySelectorAll("#overviewFilters .filter-btn[data-half]").forEach(function(btn) {
+        btn.classList.toggle("active", btn.dataset.half === overviewHalf);
+      });
+    }
 
     function cloneObj(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -1268,20 +1355,6 @@
       return diff % step === 0;
     }
 
-    function formatChargeDate(item, ym, overrideDate) {
-      if (item.dateType === "variable") {
-        var dt = overrideDate || item.varDate || "";
-        return dt ? "Data: " + dt : "Data variabile";
-      }
-      var day = parseInt(item.fixedDay || 1, 10);
-      var parts = ym.split("-");
-      var y = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      var lastDay = new Date(y, m, 0).getDate();
-      var clampedDay = Math.min(Math.max(day, 1), lastDay);
-      return "Giorno " + String(clampedDay).padStart(2, "0") + "/" + String(m).padStart(2, "0") + "/" + y;
-    }
-
     function getInstallmentForMonth(inst, ym) {
       var diff = monthDiff(inst.startMonth || START_YM, ym);
       if (diff < 0) {
@@ -1449,18 +1522,97 @@
       document.getElementById("splitHalf2").innerHTML = renderSplitHtml("2ª Metà", split2);
 
       var rows = [];
-      activeVar1.forEach(function(v) { rows.push({ half: "1ª Metà", halfClass: "", type: (FREQ_LABELS[v.freq] || "Variabile") + " • " + formatChargeDate(v, ym, getEffectiveVariableDate(v, ym)), name: v.name, amount: getEffectiveVariableAmount(v, ym) }); });
-      fixed1.forEach(function(f) { rows.push({ half: "1ª Metà", halfClass: "", type: (FREQ_LABELS[f.freq] || "Rata Fissa") + " • " + formatChargeDate(f, ym, f.varDate), name: f.name, amount: Number(f.amount || 0) }); });
-      instActive1.forEach(function(x) { rows.push({ half: "1ª Metà", halfClass: "", type: x.info.status + " • " + formatChargeDate(x.item, ym, x.item.varDate), name: x.item.name, amount: Number(x.item.amount || 0) }); });
-      activeVar2.forEach(function(v) { rows.push({ half: "2ª Metà", halfClass: "h2", type: (FREQ_LABELS[v.freq] || "Variabile") + " • " + formatChargeDate(v, ym, getEffectiveVariableDate(v, ym)), name: v.name, amount: getEffectiveVariableAmount(v, ym) }); });
-      fixed2.forEach(function(f) { rows.push({ half: "2ª Metà", halfClass: "h2", type: (FREQ_LABELS[f.freq] || "Rata Fissa") + " • " + formatChargeDate(f, ym, f.varDate), name: f.name, amount: Number(f.amount || 0) }); });
-      instActive2.forEach(function(x) { rows.push({ half: "2ª Metà", halfClass: "h2", type: x.info.status + " • " + formatChargeDate(x.item, ym, x.item.varDate), name: x.item.name, amount: Number(x.item.amount || 0) }); });
+      activeVar1.forEach(function(v) {
+        var dtVal = getEffectiveVariableDate(v, ym);
+        rows.push({
+          halfNum: 1,
+          half: "1ª Metà",
+          halfClass: "",
+          dateLabel: formatChargeDate(v, ym, dtVal),
+          sortDate: getChargeIsoDate(v, ym, dtVal),
+          type: FREQ_LABELS[v.freq] || "Variabile",
+          name: v.name,
+          amount: Number(getEffectiveVariableAmount(v, ym) || 0)
+        });
+      });
+      fixed1.forEach(function(f) {
+        rows.push({
+          halfNum: 1,
+          half: "1ª Metà",
+          halfClass: "",
+          dateLabel: formatChargeDate(f, ym, f.varDate),
+          sortDate: getChargeIsoDate(f, ym, f.varDate),
+          type: FREQ_LABELS[f.freq] || "Rata Fissa",
+          name: f.name,
+          amount: Number(f.amount || 0)
+        });
+      });
+      instActive1.forEach(function(x) {
+        rows.push({
+          halfNum: 1,
+          half: "1ª Metà",
+          halfClass: "",
+          dateLabel: formatChargeDate(x.item, ym, x.item.varDate),
+          sortDate: getChargeIsoDate(x.item, ym, x.item.varDate),
+          type: x.info.status,
+          name: x.item.name,
+          amount: Number(x.item.amount || 0)
+        });
+      });
+      activeVar2.forEach(function(v) {
+        var dtVal = getEffectiveVariableDate(v, ym);
+        rows.push({
+          halfNum: 2,
+          half: "2ª Metà",
+          halfClass: "h2",
+          dateLabel: formatChargeDate(v, ym, dtVal),
+          sortDate: getChargeIsoDate(v, ym, dtVal),
+          type: FREQ_LABELS[v.freq] || "Variabile",
+          name: v.name,
+          amount: Number(getEffectiveVariableAmount(v, ym) || 0)
+        });
+      });
+      fixed2.forEach(function(f) {
+        rows.push({
+          halfNum: 2,
+          half: "2ª Metà",
+          halfClass: "h2",
+          dateLabel: formatChargeDate(f, ym, f.varDate),
+          sortDate: getChargeIsoDate(f, ym, f.varDate),
+          type: FREQ_LABELS[f.freq] || "Rata Fissa",
+          name: f.name,
+          amount: Number(f.amount || 0)
+        });
+      });
+      instActive2.forEach(function(x) {
+        rows.push({
+          halfNum: 2,
+          half: "2ª Metà",
+          halfClass: "h2",
+          dateLabel: formatChargeDate(x.item, ym, x.item.varDate),
+          sortDate: getChargeIsoDate(x.item, ym, x.item.varDate),
+          type: x.info.status,
+          name: x.item.name,
+          amount: Number(x.item.amount || 0)
+        });
+      });
+
+      if (overviewHalf !== "all") {
+        rows = rows.filter(function(r) { return String(r.halfNum) === overviewHalf; });
+      }
+
+      rows.sort(function(a, b) {
+        if (overviewSort === "date_desc") return b.sortDate.localeCompare(a.sortDate);
+        if (overviewSort === "amount_desc") return b.amount - a.amount;
+        if (overviewSort === "amount_asc") return a.amount - b.amount;
+        return a.sortDate.localeCompare(b.sortDate);
+      });
 
       document.getElementById("monthExpensesDetail").innerHTML = rows.length
         ? '<div class="item-list">' + rows.map(function(r) {
-            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
+            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
           }).join("") + '</div>'
-        : '<p class="help-text">Nessuna uscita configurata per questo mese.</p>';
+        : '<p class="help-text">Nessuna uscita configurata per questo filtro.</p>';
 
       renderIncomeTab(ym, inc);
       renderExpensesTab(ym);
@@ -1548,7 +1700,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span><span>' + formatChargeDate(v, ym, dtVal) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(v, ym, dtVal)) + '</span><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("fixedConfigList").innerHTML = state.fixedExpenses.map(function(f) {
@@ -1573,7 +1725,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span><span>' + formatChargeDate(f, ym, f.varDate) + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(f, ym, f.varDate)) + '</span><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("instConfigList").innerHTML = state.installments.map(function(i) {
@@ -1598,14 +1750,14 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
     }
 
     function renderInstallmentsTab(ym) {
       document.getElementById("installmentsStatusList").innerHTML = state.installments.map(function(i) {
         var info = getInstallmentForMonth(i, ym);
-        return '<div class="item-block" style="padding:11px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span><span>' + formatChargeDate(i, ym, i.varDate) + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
+        return '<div class="item-block" style="padding:11px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
       }).join("");
     }
 
@@ -1856,6 +2008,7 @@
       renderAll();
     });
 
+    updateFilterButtons();
     toggleDateInputs("var");
     toggleDateInputs("fixed");
     toggleDateInputs("inst");
