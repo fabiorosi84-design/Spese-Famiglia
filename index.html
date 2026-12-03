@@ -301,6 +301,23 @@
       width: 100%;
     }
 
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 8px 0 12px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      accent-color: var(--family);
+    }
+
     button.btn {
       font: inherit;
       font-size: 0.94rem;
@@ -528,6 +545,16 @@
       font-size: 0.8rem;
       color: var(--muted);
       margin: 4px 0 0;
+    }
+
+    .sync-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
     .bottom-nav {
@@ -935,13 +962,29 @@
         <div class="split-box" id="configSplitPreview"></div>
       </div>
 
+      <div class="card accent-h1">
+        <div class="section-title">
+          <h3>Database Google Drive (Apps Script)</h3>
+          <span class="badge ok">JSON Cloud</span>
+        </div>
+        <div class="sync-status" id="driveSyncStatus">Stato Drive: in attesa di sincronizzazione...</div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoSyncDrive" onchange="toggleAutoSyncDrive(this.checked)" />
+          <span>Salva automaticamente su Google Drive ad ogni modifica</span>
+        </label>
+        <div class="form-grid">
+          <button type="button" class="btn btn-fam" onclick="pushToDrive(true)">Salva su Drive</button>
+          <button type="button" class="btn btn-h1" onclick="pullFromDrive(true)">Carica da Drive</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">
-          <h3>Backup Dati (JSON)</h3>
+          <h3>Backup Locale (JSON)</h3>
         </div>
-        <p class="help-text">Esporta periodicamente i dati per salvarli su Drive, iCloud o nel tuo repository GitHub.</p>
+        <p class="help-text">Esporta o importa manualmente un file JSON sul dispositivo.</p>
         <div class="form-grid" style="margin-top:10px;">
-          <button type="button" class="btn btn-h1" onclick="exportData()">Esporta Backup JSON</button>
+          <button type="button" class="btn btn-outline" onclick="exportData()">Esporta Backup JSON</button>
           <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">Importa Backup JSON</button>
           <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
         </div>
@@ -973,11 +1016,19 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v10";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v11";
+    var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
     var editingId = null;
     var overviewSort = "date_asc";
     var overviewHalf = "all";
+    var autoSyncDrive = false;
+    var isSyncingDrive = false;
+
+    try {
+      autoSyncDrive = localStorage.getItem(AUTOSYNC_KEY) === "1";
+    } catch (e) {}
 
     var FREQ_LABELS = {
       monthly: "Mensile",
@@ -1027,6 +1078,91 @@
         "2026-12": { v2: "2026-12-28", v3: "2026-12-21" }
       }
     };
+
+    function setDriveStatus(msg) {
+      var el = document.getElementById("driveSyncStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function toggleAutoSyncDrive(checked) {
+      autoSyncDrive = !!checked;
+      try {
+        localStorage.setItem(AUTOSYNC_KEY, autoSyncDrive ? "1" : "0");
+      } catch (e) {}
+      if (autoSyncDrive) {
+        pushToDrive(false);
+      }
+    }
+
+    function applyParsedState(parsed) {
+      var base = cloneObj(defaultState);
+      state = {
+        monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
+        extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
+        split: normalizeSplit(parsed.split),
+        variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
+        fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
+        installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
+        monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues,
+        monthlyVariableDates: (parsed.monthlyVariableDates && typeof parsed.monthlyVariableDates === "object") ? parsed.monthlyVariableDates : base.monthlyVariableDates
+      };
+    }
+
+    function pullFromDrive(showAlert) {
+      if (!APPS_SCRIPT_URL) return;
+      isSyncingDrive = true;
+      setDriveStatus("Stato Drive: caricamento in corso...");
+      fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" })
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          isSyncingDrive = false;
+          if (json && json.ok && json.data && typeof json.data === "object" && Object.keys(json.data).length > 0) {
+            applyParsedState(json.data);
+            saveState(true);
+            syncIncomeInputsForSelectedMonth();
+            renderAll();
+            setDriveStatus("Stato Drive: sincronizzato (" + new Date().toLocaleTimeString("it-IT") + ")");
+            if (showAlert) alert("Dati caricati da Google Drive.");
+          } else {
+            setDriveStatus("Stato Drive: file vuoto o non ancora inizializzato su Drive");
+            if (showAlert) alert("Nessun dato salvato su Drive: verrà creato al primo salvataggio.");
+          }
+        })
+        .catch(function(err) {
+          isSyncingDrive = false;
+          setDriveStatus("Stato Drive: errore caricamento (" + err.message + ")");
+          if (showAlert) alert("Errore nel caricamento da Google Drive: " + err.message);
+        });
+    }
+
+    function pushToDrive(showAlert) {
+      if (!APPS_SCRIPT_URL || isSyncingDrive) return;
+      isSyncingDrive = true;
+      setDriveStatus("Stato Drive: salvataggio su Drive in corso...");
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ data: state })
+      })
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          isSyncingDrive = false;
+          if (json && json.ok) {
+            var ora = new Date().toLocaleTimeString("it-IT");
+            setDriveStatus("Stato Drive: salvato su Drive alle " + ora);
+            if (showAlert) alert("Database JSON salvato su Google Drive.");
+          } else {
+            var errMsg = (json && json.error) ? json.error : "Risposta non valida";
+            setDriveStatus("Stato Drive: errore salvataggio (" + errMsg + ")");
+            if (showAlert) alert("Errore salvataggio su Drive: " + errMsg);
+          }
+        })
+        .catch(function(err) {
+          isSyncingDrive = false;
+          setDriveStatus("Stato Drive: errore rete (" + err.message + ")");
+          if (showAlert) alert("Errore di rete durante il salvataggio su Drive: " + err.message);
+        });
+    }
 
     function toDotDateFromIso(isoStr) {
       if (!isoStr || typeof isoStr !== "string") return "";
@@ -1138,10 +1274,13 @@
 
     var state = loadState();
 
-    function saveState() {
+    function saveState(skipDrive) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      if (!skipDrive && autoSyncDrive) {
+        pushToDrive(false);
+      }
     }
 
     function startEdit(id) {
@@ -1767,6 +1906,7 @@
       document.getElementById("splitRosariaPct").value = state.split.rosariaPct;
       document.getElementById("splitFabioAmt").value = state.split.fabioAmt;
       document.getElementById("splitRosariaAmt").value = state.split.rosariaAmt;
+      document.getElementById("autoSyncDrive").checked = autoSyncDrive;
       toggleSplitModeFields();
 
       document.getElementById("configSplitPreview").innerHTML =
@@ -1953,18 +2093,8 @@
       reader.onload = function() {
         try {
           var parsed = JSON.parse(reader.result);
-          var base = cloneObj(defaultState);
           editingId = null;
-          state = {
-            monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
-            extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
-            split: normalizeSplit(parsed.split),
-            variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
-            fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
-            installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
-            monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues,
-            monthlyVariableDates: (parsed.monthlyVariableDates && typeof parsed.monthlyVariableDates === "object") ? parsed.monthlyVariableDates : base.monthlyVariableDates
-          };
+          applyParsedState(parsed);
           saveState();
           syncIncomeInputsForSelectedMonth();
           renderAll();
@@ -2014,6 +2144,7 @@
     toggleDateInputs("inst");
     syncIncomeInputsForSelectedMonth();
     renderAll();
+    pullFromDrive(false);
   </script>
 </body>
 </html>
