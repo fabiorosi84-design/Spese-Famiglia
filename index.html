@@ -24,6 +24,7 @@
       --family-border: #a7f3d0;
       --amber: #d97706;
       --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --radius: 16px;
@@ -305,8 +306,8 @@
 
     .badge.date { background: #e0f2fe; color: #0369a1; }
     .badge.h2 { background: var(--half2-bg); color: var(--half2-dark); }
-    .badge.warn { background: var(--amber-bg); color: var(--amber); }
-    .badge.ok { background: var(--family-bg); color: var(--family-dark); }
+    .badge.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+    .badge.ok { background: var(--family-bg); color: var(--family-dark); border: 1px solid var(--family-border); }
     .badge.done { background: #e2e8f0; color: #475569; }
     .badge.acc { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .badge.alert-acc { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
@@ -521,9 +522,18 @@
     .var-input-card {
       padding: 10px 12px;
       background: #ffffff;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       margin-bottom: 8px;
+    }
+
+    .var-input-card.is-provisional {
+      background: #fffdf5;
+      border-color: var(--amber-border);
+    }
+
+    .var-input-card.is-definitive {
+      border-color: var(--family-border);
     }
 
     .var-input-top {
@@ -553,10 +563,13 @@
       flex-wrap: wrap;
     }
 
-    .var-date-row input[type="date"] {
-      width: 162px;
+    .var-date-row input[type="date"],
+    .var-status-select {
+      width: auto;
+      min-width: 140px;
       min-height: 36px;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 700;
       padding: 4px 8px;
       background: #f8fafc;
     }
@@ -946,6 +959,13 @@
           <div class="field">
             <label>Importo (€)</label>
             <input type="number" step="0.01" id="extraIncAmount" placeholder="1200.00" />
+          </div>
+          <div class="field">
+            <label>Stato importo</label>
+            <select id="extraIncStatus">
+              <option value="provisional">Provvisorio</option>
+              <option value="definitive">Definitivo</option>
+            </select>
           </div>
           <div class="field">
             <label>Validità</label>
@@ -1350,7 +1370,7 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v15";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v16";
     var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
@@ -1417,6 +1437,9 @@
       ],
       monthlyVariableValues: {
         "2026-12": { v1: 125.45, v2: 5.00, v3: 21.94 }
+      },
+      monthlyVariableStatuses: {
+        "2026-12": { v1: "definitive", v2: "definitive", v3: "definitive" }
       },
       monthlyVariableDates: {
         "2026-12": { v2: "2026-12-28", v3: "2026-12-21" }
@@ -1521,12 +1544,13 @@
       state = {
         accounts: (Array.isArray(parsed.accounts) && parsed.accounts.length) ? parsed.accounts : base.accounts,
         monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
-        extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
+        extraIncomes: normalizeExtraIncomes(parsed.extraIncomes),
         split: normalizeSplit(parsed.split),
         variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
         fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
         installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
         monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues,
+        monthlyVariableStatuses: (parsed.monthlyVariableStatuses && typeof parsed.monthlyVariableStatuses === "object") ? parsed.monthlyVariableStatuses : base.monthlyVariableStatuses,
         monthlyVariableDates: (parsed.monthlyVariableDates && typeof parsed.monthlyVariableDates === "object") ? parsed.monthlyVariableDates : base.monthlyVariableDates,
         girocontoConfig: (parsed.girocontoConfig && typeof parsed.girocontoConfig === "object") ? parsed.girocontoConfig : base.girocontoConfig
       };
@@ -1680,6 +1704,21 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function normalizeExtraIncomes(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map(function(e) {
+        return {
+          id: e.id,
+          desc: e.desc || "",
+          amount: Number(e.amount || 0),
+          status: e.status === "definitive" ? "definitive" : "provisional",
+          scope: e.scope === "always" ? "always" : "month",
+          month: e.month || null,
+          half: Number(e.half || 1)
+        };
+      });
+    }
+
     function normalizeHistory(rawHistory, legacyIncome) {
       var history = {};
       if (rawHistory && typeof rawHistory === "object") {
@@ -1742,12 +1781,13 @@
         return {
           accounts: (Array.isArray(parsed.accounts) && parsed.accounts.length) ? parsed.accounts : base.accounts,
           monthlyIncomeHistory: normalizeHistory(parsed.monthlyIncomeHistory, parsed.income),
-          extraIncomes: Array.isArray(parsed.extraIncomes) ? parsed.extraIncomes : base.extraIncomes,
+          extraIncomes: normalizeExtraIncomes(parsed.extraIncomes),
           split: normalizeSplit(parsed.split),
           variableExpenses: Array.isArray(parsed.variableExpenses) ? parsed.variableExpenses : base.variableExpenses,
           fixedExpenses: Array.isArray(parsed.fixedExpenses) ? parsed.fixedExpenses : base.fixedExpenses,
           installments: Array.isArray(parsed.installments) ? parsed.installments : base.installments,
           monthlyVariableValues: (parsed.monthlyVariableValues && typeof parsed.monthlyVariableValues === "object") ? parsed.monthlyVariableValues : base.monthlyVariableValues,
+          monthlyVariableStatuses: (parsed.monthlyVariableStatuses && typeof parsed.monthlyVariableStatuses === "object") ? parsed.monthlyVariableStatuses : base.monthlyVariableStatuses,
           monthlyVariableDates: (parsed.monthlyVariableDates && typeof parsed.monthlyVariableDates === "object") ? parsed.monthlyVariableDates : base.monthlyVariableDates,
           girocontoConfig: (parsed.girocontoConfig && typeof parsed.girocontoConfig === "object") ? parsed.girocontoConfig : base.girocontoConfig
         };
@@ -1792,6 +1832,19 @@
     function dateTypeOptionsHtml(selected) {
       return '<option value="fixed_day"' + (selected !== "variable" ? " selected" : "") + '>Giorno del ciclo (1–31)</option>' +
         '<option value="variable"' + (selected === "variable" ? " selected" : "") + '>Data specifica</option>';
+    }
+
+    function statusOptionsHtml(selected) {
+      return '<option value="provisional"' + (selected !== "definitive" ? " selected" : "") + '>Provvisorio</option>' +
+        '<option value="definitive"' + (selected === "definitive" ? " selected" : "") + '>Definitivo</option>';
+    }
+
+    function renderStatusBadge(status, isEstimatedFallback) {
+      if (status === "definitive") {
+        return '<span class="badge ok">Definitivo</span>';
+      }
+      var txt = isEstimatedFallback ? "Provvisorio (stima ultimo dato)" : "Provvisorio";
+      return '<span class="badge warn">' + txt + '</span>';
     }
 
     function isCommonExpense(item) {
@@ -1902,6 +1955,35 @@
       pushToDrive(false);
     }
 
+    function saveEditedExtraIncome(id) {
+      var idx = (state.extraIncomes || []).findIndex(function(x) { return x.id === id; });
+      if (idx === -1) return;
+      var desc = document.getElementById("editExtraIncDesc_" + id).value.trim();
+      var amount = Number(document.getElementById("editExtraIncAmt_" + id).value || 0);
+      if (!desc || amount <= 0) {
+        alert("Inserisci descrizione e importo valido.");
+        return;
+      }
+      var status = document.getElementById("editExtraIncStatus_" + id).value === "definitive" ? "definitive" : "provisional";
+      var scope = document.getElementById("editExtraIncScope_" + id).value === "always" ? "always" : "month";
+      var half = Number(document.getElementById("editExtraIncHalf_" + id).value || 1);
+      var currentMonth = state.extraIncomes[idx].month || getSelectedMonth();
+
+      state.extraIncomes[idx] = {
+        id: id,
+        desc: desc,
+        amount: amount,
+        status: status,
+        scope: scope,
+        month: scope === "month" ? currentMonth : null,
+        half: half
+      };
+      editingId = null;
+      saveState(true);
+      renderAll();
+      pushToDrive(false);
+    }
+
     function getSelectedMonth() {
       var el = document.getElementById("monthPicker");
       return (el && el.value) ? el.value : START_YM;
@@ -1943,19 +2025,41 @@
       return (parseInt(p2[0], 10) - parseInt(p1[0], 10)) * 12 + (parseInt(p2[1], 10) - parseInt(p1[1], 10));
     }
 
-    function getEffectiveVariableAmount(varItem, ym) {
+    function getEffectiveVariableInfo(varItem, ym) {
       var map = state.monthlyVariableValues || {};
-      if (map[ym] && map[ym][varItem.id] !== undefined && map[ym][varItem.id] !== "") {
-        return Number(map[ym][varItem.id] || 0);
+      var statusMap = state.monthlyVariableStatuses || {};
+      var hasExplicitValue = map[ym] && map[ym][varItem.id] !== undefined && map[ym][varItem.id] !== "";
+
+      if (hasExplicitValue) {
+        var explicitStatus = (statusMap[ym] && statusMap[ym][varItem.id]) ? statusMap[ym][varItem.id] : "definitive";
+        return {
+          amount: Number(map[ym][varItem.id] || 0),
+          status: explicitStatus === "provisional" ? "provisional" : "definitive",
+          isEstimatedFallback: false
+        };
       }
+
       var months = Object.keys(map).sort();
       for (var i = months.length - 1; i >= 0; i--) {
         var m = months[i];
         if (m < ym && map[m] && map[m][varItem.id] !== undefined && map[m][varItem.id] !== "") {
-          return Number(map[m][varItem.id] || 0);
+          return {
+            amount: Number(map[m][varItem.id] || 0),
+            status: "provisional",
+            isEstimatedFallback: true
+          };
         }
       }
-      return 0;
+
+      return {
+        amount: 0,
+        status: "provisional",
+        isEstimatedFallback: true
+      };
+    }
+
+    function getEffectiveVariableAmount(varItem, ym) {
+      return getEffectiveVariableInfo(varItem, ym).amount;
     }
 
     function getEffectiveVariableDate(varItem, ym) {
@@ -2230,7 +2334,8 @@
       }
       return '<div class="item-list">' + rows.map(function(r) {
         var accBadgeClass = (isCommonExpense(r.raw) && isExpenseOnFabioPersonalAccount(r.raw)) ? "badge alert-acc" : "badge acc";
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span><span class="' + accBadgeClass + '">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
+        var provBadge = r.statusBadgeHtml || "";
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + provBadge + '<span class="' + accBadgeClass + '">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
       }).join("") + '</div>';
     }
 
@@ -2370,7 +2475,7 @@
       var p1Rows = [];
       activeVar1.forEach(function(v) {
         var dtVal = getEffectiveVariableDate(v, ym);
-        var amt = Number(getEffectiveVariableAmount(v, ym) || 0);
+        var vInfo = getEffectiveVariableInfo(v, ym);
         p1Rows.push({
           raw: v,
           halfNum: 1,
@@ -2379,8 +2484,9 @@
           dateLabel: formatChargeDate(v, ym, dtVal),
           sortDate: getChargeIsoDate(v, ym, dtVal),
           type: FREQ_LABELS[v.freq] || "Variabile",
+          statusBadgeHtml: renderStatusBadge(vInfo.status, vInfo.isEstimatedFallback),
           name: v.name,
-          amount: amt,
+          amount: vInfo.amount,
           accountName: getAccountName(v.accountId)
         });
       });
@@ -2393,6 +2499,7 @@
           dateLabel: formatChargeDate(f, ym, f.varDate),
           sortDate: getChargeIsoDate(f, ym, f.varDate),
           type: FREQ_LABELS[f.freq] || "Rata Fissa",
+          statusBadgeHtml: "",
           name: f.name,
           amount: Number(f.amount || 0),
           accountName: getAccountName(f.accountId)
@@ -2407,6 +2514,7 @@
           dateLabel: formatChargeDate(x.item, ym, x.item.varDate),
           sortDate: getChargeIsoDate(x.item, ym, x.item.varDate),
           type: x.info.status,
+          statusBadgeHtml: "",
           name: x.item.name,
           amount: Number(x.item.amount || 0),
           accountName: getAccountName(x.item.accountId)
@@ -2416,7 +2524,7 @@
       var p2Rows = [];
       activeVar2.forEach(function(v) {
         var dtVal = getEffectiveVariableDate(v, ym);
-        var amt = Number(getEffectiveVariableAmount(v, ym) || 0);
+        var vInfo = getEffectiveVariableInfo(v, ym);
         p2Rows.push({
           raw: v,
           halfNum: 2,
@@ -2425,8 +2533,9 @@
           dateLabel: formatChargeDate(v, ym, dtVal),
           sortDate: getChargeIsoDate(v, ym, dtVal),
           type: FREQ_LABELS[v.freq] || "Variabile",
+          statusBadgeHtml: renderStatusBadge(vInfo.status, vInfo.isEstimatedFallback),
           name: v.name,
-          amount: amt,
+          amount: vInfo.amount,
           accountName: getAccountName(v.accountId)
         });
       });
@@ -2439,6 +2548,7 @@
           dateLabel: formatChargeDate(f, ym, f.varDate),
           sortDate: getChargeIsoDate(f, ym, f.varDate),
           type: FREQ_LABELS[f.freq] || "Rata Fissa",
+          statusBadgeHtml: "",
           name: f.name,
           amount: Number(f.amount || 0),
           accountName: getAccountName(f.accountId)
@@ -2453,6 +2563,7 @@
           dateLabel: formatChargeDate(x.item, ym, x.item.varDate),
           sortDate: getChargeIsoDate(x.item, ym, x.item.varDate),
           type: x.info.status,
+          statusBadgeHtml: "",
           name: x.item.name,
           amount: Number(x.item.amount || 0),
           accountName: getAccountName(x.item.accountId)
@@ -2557,7 +2668,7 @@
 
       document.getElementById("monthExpensesDetail").innerHTML = rows.length
         ? '<div class="item-list">' + rows.map(function(r) {
-            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span><span class="badge acc">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
+            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + (r.statusBadgeHtml || "") + '<span class="badge acc">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
           }).join("") + '</div>'
         : '<p class="help-text">Nessuna uscita configurata per questo filtro.</p>';
 
@@ -2572,17 +2683,25 @@
         return '<p class="help-text">Nessuna spesa variabile attiva in questo periodo per ' + ym + '.</p>';
       }
       return list.map(function(v) {
-        var val = getEffectiveVariableAmount(v, ym);
+        var vInfo = getEffectiveVariableInfo(v, ym);
         var dtVal = getEffectiveVariableDate(v, ym);
         var freqBadge = '<span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span>';
         var accBadge = '<span class="badge acc">' + escapeHtml(getAccountName(v.accountId)) + '</span>';
+        var stBadge = renderStatusBadge(vInfo.status, vInfo.isEstimatedFallback);
+        var cardClass = "var-input-card " + (vInfo.status === "definitive" ? "is-definitive" : "is-provisional");
+
         var dateControl = v.dateType === "variable"
           ? '<span>Data addebito:</span><input type="date" value="' + dtVal + '" onchange="updateMonthlyVariableDate(\'' + ym + '\', \'' + v.id + '\', this.value)" />'
           : '<span>Addebito nel ciclo: <strong>' + formatChargeDate(v, ym) + '</strong></span>';
 
-        return '<div class="var-input-card">' +
-          '<div class="var-input-top"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta">' + freqBadge + accBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + val + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>' +
-          '<div class="var-date-row">' + dateControl + '</div>' +
+        var statusControl =
+          '<select class="var-status-select" aria-label="Stato importo ' + escapeHtml(v.name) + '" onchange="updateMonthlyVariableStatus(\'' + ym + '\', \'' + v.id + '\', this.value)">' +
+            statusOptionsHtml(vInfo.status) +
+          '</select>';
+
+        return '<div class="' + cardClass + '">' +
+          '<div class="var-input-top"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta">' + freqBadge + stBadge + accBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + vInfo.amount + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>' +
+          '<div class="var-date-row"><div>' + dateControl + '</div>' + statusControl + '</div>' +
         '</div>';
       }).join("");
     }
@@ -2598,7 +2717,24 @@
 
     function updateMonthlyVariable(ym, varId, value) {
       if (!state.monthlyVariableValues[ym]) state.monthlyVariableValues[ym] = {};
+      if (!state.monthlyVariableStatuses[ym]) state.monthlyVariableStatuses[ym] = {};
       state.monthlyVariableValues[ym][varId] = value === "" ? 0 : Number(value);
+      if (!state.monthlyVariableStatuses[ym][varId]) {
+        state.monthlyVariableStatuses[ym][varId] = "definitive";
+      }
+      saveState(true);
+      renderAll();
+      pushToDrive(false);
+    }
+
+    function updateMonthlyVariableStatus(ym, varId, newStatus) {
+      if (!state.monthlyVariableValues[ym]) state.monthlyVariableValues[ym] = {};
+      if (!state.monthlyVariableStatuses[ym]) state.monthlyVariableStatuses[ym] = {};
+      var vItem = state.variableExpenses.find(function(x) { return x.id === varId; });
+      if (state.monthlyVariableValues[ym][varId] === undefined && vItem) {
+        state.monthlyVariableValues[ym][varId] = getEffectiveVariableAmount(vItem, ym);
+      }
+      state.monthlyVariableStatuses[ym][varId] = newStatus === "definitive" ? "definitive" : "provisional";
       saveState(true);
       renderAll();
       pushToDrive(false);
@@ -2624,7 +2760,25 @@
 
       var extraList = state.extraIncomes || [];
       document.getElementById("extraIncomeList").innerHTML = extraList.length ? extraList.map(function(e) {
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni ciclo" : "Ciclo " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div></div>';
+        var isEditing = editingId === e.id;
+        var stBadge = renderStatusBadge(e.status, false);
+        var editForm = isEditing ? (
+          '<div class="edit-box">' +
+            '<div class="form-grid">' +
+              '<div class="field"><label>Descrizione</label><input type="text" id="editExtraIncDesc_' + e.id + '" value="' + escapeHtml(e.desc) + '" /></div>' +
+              '<div class="field"><label>Importo (€)</label><input type="number" step="0.01" id="editExtraIncAmt_' + e.id + '" value="' + e.amount + '" /></div>' +
+              '<div class="field"><label>Stato importo</label><select id="editExtraIncStatus_' + e.id + '">' + statusOptionsHtml(e.status) + '</select></div>' +
+              '<div class="field"><label>Validità</label><select id="editExtraIncScope_' + e.id + '"><option value="month"' + (e.scope !== "always" ? " selected" : "") + '>Solo ciclo ' + escapeHtml(e.month || ym) + '</option><option value="always"' + (e.scope === "always" ? " selected" : "") + '>Ogni ciclo</option></select></div>' +
+              '<div class="field"><label>Periodo ciclo</label><select id="editExtraIncHalf_' + e.id + '">' + halfOptionsHtml(e.half) + '</select></div>' +
+            '</div>' +
+            '<div class="edit-actions">' +
+              '<button type="button" class="btn btn-fam" onclick="saveEditedExtraIncome(\'' + e.id + '\')">Salva modifiche</button>' +
+              '<button type="button" class="btn btn-outline" onclick="cancelEdit()">Annulla</button>' +
+            '</div>' +
+          '</div>'
+        ) : "";
+
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge done">' + (e.scope === "always" ? "Ogni ciclo" : "Ciclo " + escapeHtml(e.month || ym)) + '</span>' + stBadge + '</div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + e.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("") : '<p class="help-text">Nessuna entrata extra aggiunta.</p>';
     }
 
@@ -2809,6 +2963,7 @@
     function addExtraIncome() {
       var desc = document.getElementById("extraIncDesc").value.trim();
       var amount = Number(document.getElementById("extraIncAmount").value || 0);
+      var status = document.getElementById("extraIncStatus").value === "definitive" ? "definitive" : "provisional";
       var scope = document.getElementById("extraIncScope").value;
       var half = Number(document.getElementById("extraIncHalf").value);
       var ym = getSelectedMonth();
@@ -2823,6 +2978,7 @@
         id: "e_" + Date.now(),
         desc: desc,
         amount: amount,
+        status: status,
         scope: scope,
         month: scope === "month" ? ym : null,
         half: half
@@ -2830,6 +2986,7 @@
 
       document.getElementById("extraIncDesc").value = "";
       document.getElementById("extraIncAmount").value = "";
+      document.getElementById("extraIncStatus").value = "provisional";
       saveState(true);
       renderAll();
       pushToDrive(false);
