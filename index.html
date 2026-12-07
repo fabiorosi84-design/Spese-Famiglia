@@ -72,7 +72,7 @@
 
     .brand .subtitle {
       font-size: 0.76rem;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     .month-nav {
@@ -113,9 +113,60 @@
       min-height: 34px;
     }
 
+    .top-sync-bar {
+      max-width: 980px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+    }
+
+    .top-sync-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .top-sync-pill.syncing {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .top-sync-pill.synced {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #047857;
+    }
+
+    .top-sync-pill.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .top-sync-btn {
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     main {
       max-width: 980px;
-      margin: 14px auto 0;
+      margin: 10px auto 0;
       padding: 0 12px;
     }
 
@@ -619,15 +670,22 @@
     <div class="header-top">
       <div class="brand">
         <h1>Spese Familiari</h1>
-        <div class="subtitle">Fabio &amp; Rosaria • Gestione bimensile</div>
+        <div class="subtitle" id="headerCycleSubtitle">Ciclo 15 → 15 • Fabio &amp; Rosaria</div>
       </div>
       <div class="month-nav">
-        <button type="button" aria-label="Mese precedente" onclick="shiftMonth(-1)">◀</button>
+        <button type="button" aria-label="Ciclo precedente" onclick="shiftMonth(-1)">◀</button>
         <input type="month" id="monthPicker" value="2026-12" />
-        <button type="button" aria-label="Mese successivo" onclick="shiftMonth(1)">▶</button>
+        <button type="button" aria-label="Ciclo successivo" onclick="shiftMonth(1)">▶</button>
       </div>
     </div>
   </header>
+
+  <div class="top-sync-bar">
+    <div class="top-sync-pill" id="topSyncBanner">
+      <span id="topSyncText">Sincronizzazione Google Drive: in attesa...</span>
+      <button type="button" class="top-sync-btn" onclick="syncNow(true)">Sincronizza</button>
+    </div>
+  </div>
 
   <main>
     <section id="tab-overview" class="tab-panel active">
@@ -635,29 +693,29 @@
 
       <div class="card accent-h1">
         <div class="section-title">
-          <h2>1ª Metà (dal 15) — Fabio</h2>
+          <h2>1ª Metà (dal 15 al 26) — Fabio</h2>
           <span class="badge">Stipendio + Assegno</span>
         </div>
         <div id="half1Summary"></div>
-        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del mese</h3>
+        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del ciclo</h3>
         <div id="varInputsHalf1"></div>
         <div class="split-box" id="splitHalf1"></div>
       </div>
 
       <div class="card accent-h2">
         <div class="section-title">
-          <h2>2ª Metà (dal 27) — Rosaria</h2>
+          <h2>2ª Metà (dal 27 al 14 succ.) — Rosaria</h2>
           <span class="badge h2">Stipendio Rosaria</span>
         </div>
         <div id="half2Summary"></div>
-        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del mese</h3>
+        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del ciclo</h3>
         <div id="varInputsHalf2"></div>
         <div class="split-box" id="splitHalf2"></div>
       </div>
 
       <div class="card">
         <div class="section-title">
-          <h3>Riepilogo completo uscite del mese</h3>
+          <h3>Riepilogo completo uscite del ciclo</h3>
           <span class="badge done" id="detailMonthBadge">2026-12</span>
         </div>
         <div class="filter-bar" id="overviewFilters">
@@ -676,10 +734,10 @@
     <section id="tab-income" class="tab-panel">
       <div class="card accent-fam">
         <div class="section-title">
-          <h2>Entrate del Mese</h2>
+          <h2>Entrate del Ciclo</h2>
           <span class="badge ok" id="incomeMonthLabel">2026-12</span>
         </div>
-        <p class="help-text">Salva le entrate per il mese selezionato: ogni mese resta archiviato separatamente nello storico.</p>
+        <p class="help-text">Salva le entrate per il ciclo selezionato (dal 15 al 15 del mese successivo): ogni ciclo resta archiviato nello storico e sincronizzato su Drive.</p>
         <div class="form-grid" style="margin-top:10px;">
           <div class="field">
             <label>Stipendio Fabio (1ª metà, €)</label>
@@ -698,7 +756,7 @@
             <input type="number" step="0.01" id="incAltro" />
           </div>
         </div>
-        <button type="button" class="btn btn-fam" onclick="saveMonthIncome()">Salva Entrate per Questo Mese</button>
+        <button type="button" class="btn btn-fam" onclick="saveMonthIncome()">Salva Entrate per Questo Ciclo</button>
       </div>
 
       <div class="card accent-h1">
@@ -717,15 +775,15 @@
           <div class="field">
             <label>Validità</label>
             <select id="extraIncScope">
-              <option value="month">Solo mese selezionato</option>
-              <option value="always">Ogni mese</option>
+              <option value="month">Solo ciclo selezionato</option>
+              <option value="always">Ogni ciclo</option>
             </select>
           </div>
           <div class="field">
-            <label>Metà mese</label>
+            <label>Metà ciclo</label>
             <select id="extraIncHalf">
-              <option value="1">1ª Metà (dal 15)</option>
-              <option value="2">2ª Metà (dal 27)</option>
+              <option value="1">1ª Metà (dal 15 al 26)</option>
+              <option value="2">2ª Metà (dal 27 al 14)</option>
             </select>
           </div>
         </div>
@@ -752,7 +810,7 @@
         <div class="card accent-amber">
           <div class="section-title">
             <h2>Spese Variabili (Bollette, Utenze, Extra)</h2>
-            <span class="badge warn">Frequenze &amp; Addebito</span>
+            <span class="badge warn">Ciclo 15 → 15</span>
           </div>
           <div class="form-grid">
             <div class="field">
@@ -770,25 +828,25 @@
               </select>
             </div>
             <div class="field">
-              <label>Mese di avvio / riferimento</label>
+              <label>Ciclo di avvio / riferimento</label>
               <input type="month" id="varStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
               <select id="varDateType" onchange="toggleDateInputs('var')">
-                <option value="fixed_day">Giorno fisso del mese</option>
-                <option value="variable">Data variabile</option>
+                <option value="fixed_day">Giorno del ciclo (1–31)</option>
+                <option value="variable">Data specifica</option>
               </select>
             </div>
             <div class="field" id="varDayWrap">
-              <label>Giorno del mese (1–31)</label>
-              <input type="number" min="1" max="31" step="1" id="varFixedDay" value="15" />
+              <label>Giorno (es. 1 per il 1° del mese succ., 15, 27)</label>
+              <input type="number" min="1" max="31" step="1" id="varFixedDay" value="1" />
             </div>
             <div class="field">
-              <label>Metà mese</label>
+              <label>Metà ciclo</label>
               <select id="varHalf">
-                <option value="1">1ª Metà (dal 15)</option>
-                <option value="2">2ª Metà (dal 27)</option>
+                <option value="1">1ª Metà (dal 15 al 26)</option>
+                <option value="2">2ª Metà (dal 27 al 14)</option>
               </select>
             </div>
           </div>
@@ -822,29 +880,29 @@
               </select>
             </div>
             <div class="field">
-              <label>Mese di avvio / riferimento</label>
+              <label>Ciclo di avvio / riferimento</label>
               <input type="month" id="fixedStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
               <select id="fixedDateType" onchange="toggleDateInputs('fixed')">
-                <option value="fixed_day">Giorno fisso del mese</option>
-                <option value="variable">Data variabile</option>
+                <option value="fixed_day">Giorno del ciclo (1–31)</option>
+                <option value="variable">Data specifica</option>
               </select>
             </div>
             <div class="field" id="fixedDayWrap">
-              <label>Giorno del mese (1–31)</label>
-              <input type="number" min="1" max="31" step="1" id="fixedFixedDay" value="27" />
+              <label>Giorno (es. 1, 15, 27)</label>
+              <input type="number" min="1" max="31" step="1" id="fixedFixedDay" value="1" />
             </div>
             <div class="field" id="fixedVarDateWrap" style="display:none;">
-              <label>Data addebito (se variabile)</label>
+              <label>Data addebito (se specifica)</label>
               <input type="date" id="fixedVarDate" />
             </div>
             <div class="field">
-              <label>Metà mese</label>
+              <label>Metà ciclo</label>
               <select id="fixedHalf">
-                <option value="2">2ª Metà (dal 27)</option>
-                <option value="1">1ª Metà (dal 15)</option>
+                <option value="2">2ª Metà (dal 27 al 14)</option>
+                <option value="1">1ª Metà (dal 15 al 26)</option>
               </select>
             </div>
           </div>
@@ -876,29 +934,29 @@
               <input type="number" min="1" step="1" id="instStartInstallment" value="1" />
             </div>
             <div class="field">
-              <label>Mese della rata di partenza</label>
+              <label>Ciclo della rata di partenza</label>
               <input type="month" id="instStartMonth" value="2026-12" />
             </div>
             <div class="field">
               <label>Tipo data addebito</label>
               <select id="instDateType" onchange="toggleDateInputs('inst')">
-                <option value="fixed_day">Giorno fisso del mese</option>
-                <option value="variable">Data variabile</option>
+                <option value="fixed_day">Giorno del ciclo (1–31)</option>
+                <option value="variable">Data specifica</option>
               </select>
             </div>
             <div class="field" id="instDayWrap">
-              <label>Giorno del mese (1–31)</label>
-              <input type="number" min="1" max="31" step="1" id="instFixedDay" value="27" />
+              <label>Giorno (es. 1, 15, 27)</label>
+              <input type="number" min="1" max="31" step="1" id="instFixedDay" value="1" />
             </div>
             <div class="field" id="instVarDateWrap" style="display:none;">
-              <label>Data addebito (se variabile)</label>
+              <label>Data addebito (se specifica)</label>
               <input type="date" id="instVarDate" />
             </div>
             <div class="field">
-              <label>Metà mese</label>
+              <label>Metà ciclo</label>
               <select id="instHalf">
-                <option value="2">2ª Metà (dal 27)</option>
-                <option value="1">1ª Metà (dal 15)</option>
+                <option value="2">2ª Metà (dal 27 al 14)</option>
+                <option value="1">1ª Metà (dal 15 al 26)</option>
               </select>
             </div>
           </div>
@@ -914,7 +972,7 @@
           <h2>Avanzamento Rate Acquisti</h2>
           <span class="badge h2" id="instMonthBadge">2026-12</span>
         </div>
-        <p class="help-text">Monitora automaticamente il numero di rata raggiunto nel mese selezionato e la data/giorno di addebito.</p>
+        <p class="help-text">Monitora automaticamente il numero di rata raggiunto nel ciclo selezionato (dal 15 al 15 del mese successivo).</p>
         <div class="item-list" id="installmentsStatusList"></div>
       </div>
     </section>
@@ -974,7 +1032,7 @@
         </label>
         <div class="form-grid">
           <button type="button" class="btn btn-fam" onclick="pushToDrive(true)">Salva su Drive</button>
-          <button type="button" class="btn btn-h1" onclick="pullFromDrive(true)">Carica da Drive</button>
+          <button type="button" class="btn btn-h1" onclick="pullFromDrive(true, false)">Carica da Drive</button>
         </div>
       </div>
 
@@ -995,7 +1053,7 @@
   <nav class="bottom-nav" aria-label="Menu principale">
     <button type="button" class="nav-item active" data-tab="tab-overview">
       <span class="icon">📊</span>
-      <span>Mese</span>
+      <span>Ciclo</span>
     </button>
     <button type="button" class="nav-item" data-tab="tab-income">
       <span class="icon">💶</span>
@@ -1016,18 +1074,20 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v11";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v13";
     var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
+    var CYCLE_CUTOFF_DAY = 15;
     var editingId = null;
     var overviewSort = "date_asc";
     var overviewHalf = "all";
-    var autoSyncDrive = false;
+    var autoSyncDrive = true;
     var isSyncingDrive = false;
 
     try {
-      autoSyncDrive = localStorage.getItem(AUTOSYNC_KEY) === "1";
+      var savedAuto = localStorage.getItem(AUTOSYNC_KEY);
+      if (savedAuto !== null) autoSyncDrive = savedAuto === "1";
     } catch (e) {}
 
     var FREQ_LABELS = {
@@ -1059,17 +1119,17 @@
       },
       variableExpenses: [
         { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 15, half: 1 },
-        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2026-12", dateType: "variable", fixedDay: 27, half: 2 },
-        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2026-12", dateType: "variable", fixedDay: 20, half: 1 }
+        { id: "v2", name: "Fattura Telecom / Internet", freq: "monthly", startMonth: "2026-12", dateType: "variable", fixedDay: 28, half: 2 },
+        { id: "v3", name: "Ricariche / Bolletta Bimestrale", freq: "bimonthly", startMonth: "2026-12", dateType: "variable", fixedDay: 21, half: 1 }
       ],
       fixedExpenses: [
-        { id: "f1", name: "Prestito", amount: 203.00, freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
+        { id: "f1", name: "Prestito", amount: 203.00, freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 1, varDate: "", half: 2 }
       ],
       installments: [
-        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 },
-        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 27, varDate: "", half: 2 }
+        { id: "i1", name: "Asciugatrice", amount: 19.74, total: 24, startInstallment: 16, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 1, varDate: "", half: 2 },
+        { id: "i2", name: "PC Stampante", amount: 24.93, total: 18, startInstallment: 4, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 1, varDate: "", half: 2 },
+        { id: "i3", name: "Robottino", amount: 20.00, total: 12, startInstallment: 7, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 1, varDate: "", half: 2 },
+        { id: "i4", name: "Lavapavimenti", amount: 29.05, total: 24, startInstallment: 23, startMonth: "2026-12", dateType: "fixed_day", fixedDay: 1, varDate: "", half: 2 }
       ],
       monthlyVariableValues: {
         "2026-12": { v1: 125.45, v2: 5.00, v3: 21.94 }
@@ -1079,9 +1139,55 @@
       }
     };
 
-    function setDriveStatus(msg) {
+    function addMonthsToYM(ym, addMonths) {
+      var p = ym.split("-");
+      var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + addMonths, 1);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function buildDateInMonth(ym, desiredDay) {
+      var p = ym.split("-");
+      var y = parseInt(p[0], 10);
+      var m = parseInt(p[1], 10);
+      var lastDay = new Date(y, m, 0).getDate();
+      var day = Math.min(Math.max(parseInt(desiredDay || 1, 10), 1), lastDay);
+      return y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    }
+
+    // Il ciclo "ym" (es. 2026-12) inizia il 15 di ym (15.12.2026) e termina il 15 del mese successivo (15.01.2027).
+    // Se il giorno configurato e' >= 15, cade nella prima parte del ciclo (nel mese ym).
+    // Se il giorno configurato e' < 15 (es. giorno 1 o 10), cade nella parte del mese successivo dentro lo stesso ciclo ym!
+    function resolveDateInCycle(ym, desiredDay) {
+      var d = Math.min(Math.max(parseInt(desiredDay || 1, 10), 1), 31);
+      if (d >= CYCLE_CUTOFF_DAY) {
+        return buildDateInMonth(ym, d);
+      }
+      return buildDateInMonth(addMonthsToYM(ym, 1), d);
+    }
+
+    function mapIsoDateToCycleYM(isoDate) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+      var p = isoDate.split("-");
+      var ym = p[0] + "-" + p[1];
+      var day = parseInt(p[2], 10);
+      return day >= CYCLE_CUTOFF_DAY ? ym : addMonthsToYM(ym, -1);
+    }
+
+    function getCycleRangeLabel(ym) {
+      var startIso = buildDateInMonth(ym, CYCLE_CUTOFF_DAY);
+      var endIso = buildDateInMonth(addMonthsToYM(ym, 1), CYCLE_CUTOFF_DAY);
+      return toDotDateFromIso(startIso) + " – " + toDotDateFromIso(endIso);
+    }
+
+    function setDriveStatus(msg, mode) {
       var el = document.getElementById("driveSyncStatus");
       if (el) el.textContent = msg;
+      var banner = document.getElementById("topSyncBanner");
+      var bannerText = document.getElementById("topSyncText");
+      if (banner && bannerText) {
+        bannerText.textContent = msg;
+        banner.className = "top-sync-pill" + (mode ? " " + mode : "");
+      }
     }
 
     function toggleAutoSyncDrive(checked) {
@@ -1108,59 +1214,101 @@
       };
     }
 
-    function pullFromDrive(showAlert) {
+    function hasMeaningfulData(d) {
+      if (!d || typeof d !== "object") return false;
+      return Boolean(
+        (d.monthlyIncomeHistory && Object.keys(d.monthlyIncomeHistory).length > 0) ||
+        (Array.isArray(d.variableExpenses) && d.variableExpenses.length > 0) ||
+        (Array.isArray(d.fixedExpenses) && d.fixedExpenses.length > 0) ||
+        (Array.isArray(d.installments) && d.installments.length > 0) ||
+        (Array.isArray(d.extraIncomes) && d.extraIncomes.length > 0)
+      );
+    }
+
+    function syncNow(showAlert) {
+      pullFromDrive(showAlert, true);
+    }
+
+    function pullFromDrive(showAlert, pushIfEmpty) {
       if (!APPS_SCRIPT_URL) return;
       isSyncingDrive = true;
-      setDriveStatus("Stato Drive: caricamento in corso...");
-      fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" })
-        .then(function(res) { return res.json(); })
-        .then(function(json) {
+      setDriveStatus("Sincronizzazione in corso da Google Drive...", "syncing");
+      fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store", redirect: "follow" })
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(rawText) {
           isSyncingDrive = false;
-          if (json && json.ok && json.data && typeof json.data === "object" && Object.keys(json.data).length > 0) {
+          var json = null;
+          try {
+            json = JSON.parse(rawText);
+          } catch (e) {
+            throw new Error("Risposta non JSON da Apps Script");
+          }
+          if (json && json.ok && hasMeaningfulData(json.data)) {
             applyParsedState(json.data);
             saveState(true);
             syncIncomeInputsForSelectedMonth();
             renderAll();
-            setDriveStatus("Stato Drive: sincronizzato (" + new Date().toLocaleTimeString("it-IT") + ")");
-            if (showAlert) alert("Dati caricati da Google Drive.");
+            var ora = new Date().toLocaleTimeString("it-IT");
+            setDriveStatus("Sincronizzazione avvenuta alle " + ora + " (Drive)", "synced");
+            if (showAlert) alert("Sincronizzazione completata da Google Drive.");
+          } else if (json && json.ok) {
+            if (pushIfEmpty) {
+              pushToDrive(showAlert);
+            } else {
+              setDriveStatus("Sincronizzazione avvenuta: file Drive vuoto, uso dati locali", "synced");
+            }
           } else {
-            setDriveStatus("Stato Drive: file vuoto o non ancora inizializzato su Drive");
-            if (showAlert) alert("Nessun dato salvato su Drive: verrà creato al primo salvataggio.");
+            var errMsg = (json && json.error) ? json.error : "Errore Apps Script";
+            setDriveStatus("Errore sincronizzazione Drive: " + errMsg, "error");
+            if (showAlert) alert("Errore sincronizzazione Drive: " + errMsg);
           }
         })
         .catch(function(err) {
           isSyncingDrive = false;
-          setDriveStatus("Stato Drive: errore caricamento (" + err.message + ")");
-          if (showAlert) alert("Errore nel caricamento da Google Drive: " + err.message);
+          setDriveStatus("Errore sincronizzazione Drive: " + err.message, "error");
+          if (showAlert) alert("Errore durante la sincronizzazione con Google Drive: " + err.message);
         });
     }
 
     function pushToDrive(showAlert) {
-      if (!APPS_SCRIPT_URL || isSyncingDrive) return;
+      if (!APPS_SCRIPT_URL) return;
       isSyncingDrive = true;
-      setDriveStatus("Stato Drive: salvataggio su Drive in corso...");
+      setDriveStatus("Sincronizzazione in corso su Google Drive...", "syncing");
       fetch(APPS_SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ data: state })
       })
-        .then(function(res) { return res.json(); })
-        .then(function(json) {
+        .then(function(res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function(rawText) {
           isSyncingDrive = false;
+          var json = null;
+          try {
+            json = JSON.parse(rawText);
+          } catch (e) {
+            throw new Error("Risposta non JSON da Apps Script");
+          }
           if (json && json.ok) {
             var ora = new Date().toLocaleTimeString("it-IT");
-            setDriveStatus("Stato Drive: salvato su Drive alle " + ora);
-            if (showAlert) alert("Database JSON salvato su Google Drive.");
+            setDriveStatus("Sincronizzazione avvenuta alle " + ora + " (Drive)", "synced");
+            if (showAlert) alert("Sincronizzazione avvenuta su Google Drive.");
           } else {
             var errMsg = (json && json.error) ? json.error : "Risposta non valida";
-            setDriveStatus("Stato Drive: errore salvataggio (" + errMsg + ")");
+            setDriveStatus("Errore sincronizzazione Drive: " + errMsg, "error");
             if (showAlert) alert("Errore salvataggio su Drive: " + errMsg);
           }
         })
         .catch(function(err) {
           isSyncingDrive = false;
-          setDriveStatus("Stato Drive: errore rete (" + err.message + ")");
-          if (showAlert) alert("Errore di rete durante il salvataggio su Drive: " + err.message);
+          setDriveStatus("Errore sincronizzazione Drive: " + err.message, "error");
+          if (showAlert) alert("Errore durante il salvataggio su Drive: " + err.message);
         });
     }
 
@@ -1175,9 +1323,9 @@
       if (item.dateType === "variable") {
         var dt = overrideDate || item.varDate || "";
         if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt)) return dt;
-        return buildDateInMonth(ym, item.fixedDay || 28);
+        return resolveDateInCycle(ym, item.fixedDay || 1);
       }
-      return buildDateInMonth(ym, item.fixedDay || 1);
+      return resolveDateInCycle(ym, item.fixedDay || 1);
     }
 
     function formatChargeDate(item, ym, overrideDate) {
@@ -1185,7 +1333,7 @@
         var dt = overrideDate || item.varDate || "";
         return dt ? toDotDateFromIso(dt) : "Data da impostare";
       }
-      var iso = buildDateInMonth(ym, item.fixedDay || 1);
+      var iso = resolveDateInCycle(ym, item.fixedDay || 1);
       return toDotDateFromIso(iso);
     }
 
@@ -1301,13 +1449,13 @@
     }
 
     function halfOptionsHtml(selected) {
-      return '<option value="1"' + (Number(selected) === 1 ? " selected" : "") + '>1ª Metà (dal 15)</option>' +
-        '<option value="2"' + (Number(selected) === 2 ? " selected" : "") + '>2ª Metà (dal 27)</option>';
+      return '<option value="1"' + (Number(selected) === 1 ? " selected" : "") + '>1ª Metà (dal 15 al 26)</option>' +
+        '<option value="2"' + (Number(selected) === 2 ? " selected" : "") + '>2ª Metà (dal 27 al 14)</option>';
     }
 
     function dateTypeOptionsHtml(selected) {
-      return '<option value="fixed_day"' + (selected !== "variable" ? " selected" : "") + '>Giorno fisso del mese</option>' +
-        '<option value="variable"' + (selected === "variable" ? " selected" : "") + '>Data variabile</option>';
+      return '<option value="fixed_day"' + (selected !== "variable" ? " selected" : "") + '>Giorno del ciclo (1–31)</option>' +
+        '<option value="variable"' + (selected === "variable" ? " selected" : "") + '>Data specifica</option>';
     }
 
     function saveEditedVariable(id) {
@@ -1318,7 +1466,7 @@
         alert("Inserisci il nome della spesa.");
         return;
       }
-      var day = parseInt(document.getElementById("editVarDay_" + id).value, 10) || 15;
+      var day = parseInt(document.getElementById("editVarDay_" + id).value, 10) || 1;
       state.variableExpenses[idx] = {
         id: id,
         name: name,
@@ -1329,8 +1477,9 @@
         half: Number(document.getElementById("editVarHalf_" + id).value)
       };
       editingId = null;
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function saveEditedFixed(id) {
@@ -1342,21 +1491,28 @@
         alert("Inserisci descrizione e importo valido.");
         return;
       }
-      var day = parseInt(document.getElementById("editFixedDay_" + id).value, 10) || 27;
+      var day = parseInt(document.getElementById("editFixedDay_" + id).value, 10) || 1;
+      var varDate = document.getElementById("editFixedVarDate_" + id).value || "";
+      var startMonth = document.getElementById("editFixedStart_" + id).value || START_YM;
+      if (document.getElementById("editFixedDateType_" + id).value === "variable" && varDate) {
+        var mappedCycle = mapIsoDateToCycleYM(varDate);
+        if (mappedCycle) startMonth = mappedCycle;
+      }
       state.fixedExpenses[idx] = {
         id: id,
         name: name,
         amount: amount,
         freq: document.getElementById("editFixedFreq_" + id).value,
-        startMonth: document.getElementById("editFixedStart_" + id).value || START_YM,
+        startMonth: startMonth,
         dateType: document.getElementById("editFixedDateType_" + id).value,
         fixedDay: Math.min(Math.max(day, 1), 31),
-        varDate: document.getElementById("editFixedVarDate_" + id).value || "",
+        varDate: varDate,
         half: Number(document.getElementById("editFixedHalf_" + id).value)
       };
       editingId = null;
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function saveEditedInstallment(id) {
@@ -1370,7 +1526,7 @@
         alert("Controlla nome, importo, totale rate e rata di partenza.");
         return;
       }
-      var day = parseInt(document.getElementById("editInstDay_" + id).value, 10) || 27;
+      var day = parseInt(document.getElementById("editInstDay_" + id).value, 10) || 1;
       state.installments[idx] = {
         id: id,
         name: name,
@@ -1384,8 +1540,9 @@
         half: Number(document.getElementById("editInstHalf_" + id).value)
       };
       editingId = null;
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function getSelectedMonth() {
@@ -1394,11 +1551,7 @@
     }
 
     function shiftMonth(delta) {
-      var parts = getSelectedMonth().split("-");
-      var y = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
-      var d = new Date(y, m - 1 + delta, 1);
-      var nextYM = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      var nextYM = addMonthsToYM(getSelectedMonth(), delta);
       document.getElementById("monthPicker").value = nextYM;
       syncIncomeInputsForSelectedMonth();
       renderAll();
@@ -1433,21 +1586,6 @@
       return (parseInt(p2[0], 10) - parseInt(p1[0], 10)) * 12 + (parseInt(p2[1], 10) - parseInt(p1[1], 10));
     }
 
-    function addMonthsToYM(ym, addMonths) {
-      var p = ym.split("-");
-      var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + addMonths, 1);
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-    }
-
-    function buildDateInMonth(ym, desiredDay) {
-      var p = ym.split("-");
-      var y = parseInt(p[0], 10);
-      var m = parseInt(p[1], 10);
-      var lastDay = new Date(y, m, 0).getDate();
-      var day = Math.min(Math.max(parseInt(desiredDay || 1, 10), 1), lastDay);
-      return y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
-    }
-
     function getEffectiveVariableAmount(varItem, ym) {
       var map = state.monthlyVariableValues || {};
       if (map[ym] && map[ym][varItem.id] !== undefined && map[ym][varItem.id] !== "") {
@@ -1473,12 +1611,8 @@
         var m = months[i];
         if (m < ym && dateMap[m] && dateMap[m][varItem.id]) {
           var prevDateStr = dateMap[m][varItem.id];
-          var step = FREQ_STEP[varItem.freq] || 1;
-          var diffM = monthDiff(m, ym);
-          var stepFactor = Math.max(1, Math.round(diffM / step)) * step;
-          var targetYM = addMonthsToYM(m, stepFactor);
-          var dayPart = parseInt(prevDateStr.split("-")[2] || "15", 10);
-          return buildDateInMonth(targetYM === ym ? ym : ym, dayPart);
+          var dayPart = parseInt(prevDateStr.split("-")[2] || "1", 10);
+          return resolveDateInCycle(ym, dayPart);
         }
       }
       return "";
@@ -1564,7 +1698,7 @@
     function syncIncomeInputsForSelectedMonth() {
       var ym = getSelectedMonth();
       var inc = getIncomeForMonth(ym);
-      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
+      document.getElementById("incomeMonthLabel").textContent = ym + " (" + getCycleRangeLabel(ym) + ")" + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
       document.getElementById("incFabio").value = inc.fabio;
       document.getElementById("incAssegno").value = inc.assegno;
       document.getElementById("incRosaria").value = inc.rosaria;
@@ -1579,10 +1713,12 @@
 
     function renderAll() {
       var ym = getSelectedMonth();
+      var cycleRange = getCycleRangeLabel(ym);
       var inc = getIncomeForMonth(ym);
 
-      document.getElementById("detailMonthBadge").textContent = ym;
-      document.getElementById("instMonthBadge").textContent = ym;
+      document.getElementById("headerCycleSubtitle").textContent = "Ciclo " + ym + " (" + cycleRange + ") • Fabio & Rosaria";
+      document.getElementById("detailMonthBadge").textContent = ym + " • " + cycleRange;
+      document.getElementById("instMonthBadge").textContent = ym + " • " + cycleRange;
 
       var extra1 = getExtraIncomesForHalf(1, ym);
       var extra2 = getExtraIncomesForHalf(2, ym);
@@ -1633,12 +1769,12 @@
           '<div class="kpi-sub">Entrate ' + fmtEur(inc1) + ' − Uscite ' + fmtEur(expTotal1) + '</div>' +
         '</div>' +
         '<div class="kpi-card ' + (res2 >= 0 ? "h2" : "neg-card") + '">' +
-          '<div class="kpi-label">Residuo 2ª Metà (dal 27)</div>' +
+          '<div class="kpi-label">Residuo 2ª Metà (dal 27 al 14)</div>' +
           '<div class="kpi-value">' + fmtEur(res2) + '</div>' +
           '<div class="kpi-sub">Entrate ' + fmtEur(inc2) + ' − Uscite ' + fmtEur(expTotal2) + '</div>' +
         '</div>' +
         '<div class="kpi-card ' + (totalFamilyRemainder >= 0 ? "fam" : "neg-card") + '">' +
-          '<div class="kpi-label">Rimanenza Famiglia (' + ym + ')</div>' +
+          '<div class="kpi-label">Rimanenza Famiglia (' + cycleRange + ')</div>' +
           '<div class="kpi-value">' + fmtEur(totalFamilyRemainder) + '</div>' +
           '<div class="kpi-sub">Su residuo totale ' + fmtEur(totalRes) + '</div>' +
         '</div>';
@@ -1769,7 +1905,7 @@
         var freqBadge = '<span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span>';
         var dateControl = v.dateType === "variable"
           ? '<span>Data addebito:</span><input type="date" value="' + dtVal + '" onchange="updateMonthlyVariableDate(\'' + ym + '\', \'' + v.id + '\', this.value)" />'
-          : '<span>Addebito fisso: <strong>' + formatChargeDate(v, ym) + '</strong></span>';
+          : '<span>Addebito nel ciclo: <strong>' + formatChargeDate(v, ym) + '</strong></span>';
 
         return '<div class="var-input-card">' +
           '<div class="var-input-top"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta">' + freqBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + val + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>' +
@@ -1790,30 +1926,32 @@
     function updateMonthlyVariable(ym, varId, value) {
       if (!state.monthlyVariableValues[ym]) state.monthlyVariableValues[ym] = {};
       state.monthlyVariableValues[ym][varId] = value === "" ? 0 : Number(value);
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function updateMonthlyVariableDate(ym, varId, value) {
       if (!state.monthlyVariableDates[ym]) state.monthlyVariableDates[ym] = {};
       state.monthlyVariableDates[ym][varId] = value;
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function renderIncomeTab(ym, inc) {
-      document.getElementById("incomeMonthLabel").textContent = ym + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
+      document.getElementById("incomeMonthLabel").textContent = ym + " (" + getCycleRangeLabel(ym) + ")" + (inc.isSavedInHistory ? " • In storico" : " • Bozza");
 
       var historyMonths = Object.keys(state.monthlyIncomeHistory).sort().reverse();
       document.getElementById("incomeHistoryList").innerHTML = historyMonths.length ? historyMonths.map(function(m) {
         var row = state.monthlyIncomeHistory[m];
         var tot = Number(row.fabio || 0) + Number(row.assegno || 0) + Number(row.rosaria || 0) + Number(row.altro || 0);
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + m + ' • Totale ' + fmtEur(tot) + '</span><div class="item-meta">Fabio ' + fmtEur(row.fabio) + ' + Ass. ' + fmtEur(row.assegno) + ' | Rosaria ' + fmtEur(row.rosaria) + ' + Altro ' + fmtEur(row.altro) + '</div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteMonthHistory(\'' + m + '\')">Elimina</button></div></div></div>';
-      }).join("") : '<p class="help-text">Nessun mese salvato ancora nello storico.</p>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + m + ' (' + getCycleRangeLabel(m) + ') • Totale ' + fmtEur(tot) + '</span><div class="item-meta">Fabio ' + fmtEur(row.fabio) + ' + Ass. ' + fmtEur(row.assegno) + ' | Rosaria ' + fmtEur(row.rosaria) + ' + Altro ' + fmtEur(row.altro) + '</div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteMonthHistory(\'' + m + '\')">Elimina</button></div></div></div>';
+      }).join("") : '<p class="help-text">Nessun ciclo salvato ancora nello storico.</p>';
 
       var extraList = state.extraIncomes || [];
       document.getElementById("extraIncomeList").innerHTML = extraList.length ? extraList.map(function(e) {
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni mese" : "Mese " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div></div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(e.desc) + '</span><div class="item-meta"><span class="badge ' + (e.half == 2 ? "h2" : "") + '">' + (e.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge ok">' + (e.scope === "always" ? "Ogni ciclo" : "Ciclo " + e.month) + '</span></div></div><div class="item-right"><span class="amount-tag pos">' + fmtEur(e.amount) + '</span><button type="button" class="btn-del" onclick="deleteItem(\'extraIncomes\',\'' + e.id + '\')">Elimina</button></div></div></div>';
       }).join("") : '<p class="help-text">Nessuna entrata extra aggiunta.</p>';
     }
 
@@ -1827,10 +1965,10 @@
             '<div class="form-grid">' +
               '<div class="field"><label>Nome spesa</label><input type="text" id="editVarName_' + v.id + '" value="' + escapeHtml(v.name) + '" /></div>' +
               '<div class="field"><label>Frequenza</label><select id="editVarFreq_' + v.id + '">' + freqOptionsHtml(v.freq) + '</select></div>' +
-              '<div class="field"><label>Mese avvio</label><input type="month" id="editVarStart_' + v.id + '" value="' + (v.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Ciclo avvio</label><input type="month" id="editVarStart_' + v.id + '" value="' + (v.startMonth || START_YM) + '" /></div>' +
               '<div class="field"><label>Tipo addebito</label><select id="editVarDateType_' + v.id + '">' + dateTypeOptionsHtml(v.dateType) + '</select></div>' +
-              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editVarDay_' + v.id + '" value="' + (v.fixedDay || 15) + '" /></div>' +
-              '<div class="field"><label>Metà mese</label><select id="editVarHalf_' + v.id + '">' + halfOptionsHtml(v.half) + '</select></div>' +
+              '<div class="field"><label>Giorno (1–31)</label><input type="number" min="1" max="31" id="editVarDay_' + v.id + '" value="' + (v.fixedDay || 1) + '" /></div>' +
+              '<div class="field"><label>Metà ciclo</label><select id="editVarHalf_' + v.id + '">' + halfOptionsHtml(v.half) + '</select></div>' +
             '</div>' +
             '<div class="edit-actions">' +
               '<button type="button" class="btn btn-fam" onclick="saveEditedVariable(\'' + v.id + '\')">Salva modifiche</button>' +
@@ -1839,7 +1977,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(v, ym, dtVal)) + '</span><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(v, ym, dtVal)) + '</span><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("fixedConfigList").innerHTML = state.fixedExpenses.map(function(f) {
@@ -1851,11 +1989,11 @@
               '<div class="field"><label>Descrizione</label><input type="text" id="editFixedName_' + f.id + '" value="' + escapeHtml(f.name) + '" /></div>' +
               '<div class="field"><label>Importo (€)</label><input type="number" step="0.01" id="editFixedAmt_' + f.id + '" value="' + f.amount + '" /></div>' +
               '<div class="field"><label>Frequenza</label><select id="editFixedFreq_' + f.id + '">' + freqOptionsHtml(f.freq) + '</select></div>' +
-              '<div class="field"><label>Mese avvio</label><input type="month" id="editFixedStart_' + f.id + '" value="' + (f.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Ciclo avvio</label><input type="month" id="editFixedStart_' + f.id + '" value="' + (f.startMonth || START_YM) + '" /></div>' +
               '<div class="field"><label>Tipo addebito</label><select id="editFixedDateType_' + f.id + '">' + dateTypeOptionsHtml(f.dateType) + '</select></div>' +
-              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editFixedDay_' + f.id + '" value="' + (f.fixedDay || 27) + '" /></div>' +
-              '<div class="field"><label>Data variabile</label><input type="date" id="editFixedVarDate_' + f.id + '" value="' + (f.varDate || "") + '" /></div>' +
-              '<div class="field"><label>Metà mese</label><select id="editFixedHalf_' + f.id + '">' + halfOptionsHtml(f.half) + '</select></div>' +
+              '<div class="field"><label>Giorno (1–31)</label><input type="number" min="1" max="31" id="editFixedDay_' + f.id + '" value="' + (f.fixedDay || 1) + '" /></div>' +
+              '<div class="field"><label>Data specifica</label><input type="date" id="editFixedVarDate_' + f.id + '" value="' + (f.varDate || "") + '" /></div>' +
+              '<div class="field"><label>Metà ciclo</label><select id="editFixedHalf_' + f.id + '">' + halfOptionsHtml(f.half) + '</select></div>' +
             '</div>' +
             '<div class="edit-actions">' +
               '<button type="button" class="btn btn-fam" onclick="saveEditedFixed(\'' + f.id + '\')">Salva modifiche</button>' +
@@ -1864,7 +2002,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(f, ym, f.varDate)) + '</span><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva in ' + ym + '</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(f, ym, f.varDate)) + '</span><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("instConfigList").innerHTML = state.installments.map(function(i) {
@@ -1876,11 +2014,11 @@
               '<div class="field"><label>Importo rata (€)</label><input type="number" step="0.01" id="editInstAmt_' + i.id + '" value="' + i.amount + '" /></div>' +
               '<div class="field"><label>Totale rate</label><input type="number" min="1" id="editInstTotal_' + i.id + '" value="' + i.total + '" /></div>' +
               '<div class="field"><label>Rata di partenza</label><input type="number" min="1" id="editInstStartNum_' + i.id + '" value="' + (i.startInstallment || 1) + '" /></div>' +
-              '<div class="field"><label>Mese partenza</label><input type="month" id="editInstStartMonth_' + i.id + '" value="' + (i.startMonth || START_YM) + '" /></div>' +
+              '<div class="field"><label>Ciclo partenza</label><input type="month" id="editInstStartMonth_' + i.id + '" value="' + (i.startMonth || START_YM) + '" /></div>' +
               '<div class="field"><label>Tipo addebito</label><select id="editInstDateType_' + i.id + '">' + dateTypeOptionsHtml(i.dateType) + '</select></div>' +
-              '<div class="field"><label>Giorno fisso (1–31)</label><input type="number" min="1" max="31" id="editInstDay_' + i.id + '" value="' + (i.fixedDay || 27) + '" /></div>' +
-              '<div class="field"><label>Data variabile</label><input type="date" id="editInstVarDate_' + i.id + '" value="' + (i.varDate || "") + '" /></div>' +
-              '<div class="field"><label>Metà mese</label><select id="editInstHalf_' + i.id + '">' + halfOptionsHtml(i.half) + '</select></div>' +
+              '<div class="field"><label>Giorno (1–31)</label><input type="number" min="1" max="31" id="editInstDay_' + i.id + '" value="' + (i.fixedDay || 1) + '" /></div>' +
+              '<div class="field"><label>Data specifica</label><input type="date" id="editInstVarDate_' + i.id + '" value="' + (i.varDate || "") + '" /></div>' +
+              '<div class="field"><label>Metà ciclo</label><select id="editInstHalf_' + i.id + '">' + halfOptionsHtml(i.half) + '</select></div>' +
             '</div>' +
             '<div class="edit-actions">' +
               '<button type="button" class="btn btn-fam" onclick="saveEditedInstallment(\'' + i.id + '\')">Salva modifiche</button>' +
@@ -1889,7 +2027,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1ª Metà" : "2ª Metà") + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (ciclo ' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
     }
 
@@ -1910,7 +2048,7 @@
       toggleSplitModeFields();
 
       document.getElementById("configSplitPreview").innerHTML =
-        '<div class="item-title" style="font-size:0.9rem;">Anteprima 1ª metà (' + ym + ')</div>' +
+        '<div class="item-title" style="font-size:0.9rem;">Anteprima 1ª metà (ciclo ' + ym + ' • ' + getCycleRangeLabel(ym) + ')</div>' +
         '<p class="help-text">Residuo netto <strong>' + fmtEur(res1) + '</strong> → Fabio <strong>' + fmtEur(split1.fabio) + '</strong> • Rosaria <strong>' + fmtEur(split1.rosaria) + '</strong> • Rimanenza Famiglia: <strong class="' + (split1.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split1.familyRemainder) + '</strong>.</p>';
     }
 
@@ -1922,16 +2060,17 @@
         rosaria: Number(document.getElementById("incRosaria").value || 0),
         altro: Number(document.getElementById("incAltro").value || 0)
       };
-      saveState();
+      saveState(true);
       renderAll();
-      alert("Entrate salvate nello storico per " + ym + ".");
+      pushToDrive(false);
     }
 
     function deleteMonthHistory(ym) {
       delete state.monthlyIncomeHistory[ym];
-      saveState();
+      saveState(true);
       syncIncomeInputsForSelectedMonth();
       renderAll();
+      pushToDrive(false);
     }
 
     function addExtraIncome() {
@@ -1958,8 +2097,9 @@
 
       document.getElementById("extraIncDesc").value = "";
       document.getElementById("extraIncAmount").value = "";
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function saveSplitConfig() {
@@ -1975,9 +2115,9 @@
       }
 
       state.split = { mode: mode, fabioPct: fabioPct, rosariaPct: rosariaPct, fabioAmt: fabioAmt, rosariaAmt: rosariaAmt };
-      saveState();
+      saveState(true);
       renderAll();
-      alert("Regola di divisione salvata.");
+      pushToDrive(false);
     }
 
     function addVariableExpense() {
@@ -1986,7 +2126,7 @@
         alert("Inserisci il nome della spesa.");
         return;
       }
-      var day = parseInt(document.getElementById("varFixedDay").value, 10) || 15;
+      var day = parseInt(document.getElementById("varFixedDay").value, 10) || 1;
       state.variableExpenses.push({
         id: "v_" + Date.now(),
         name: name,
@@ -1997,8 +2137,9 @@
         half: Number(document.getElementById("varHalf").value)
       });
       document.getElementById("varName").value = "";
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function addFixedExpense() {
@@ -2008,23 +2149,31 @@
         alert("Inserisci descrizione e importo valido.");
         return;
       }
-      var day = parseInt(document.getElementById("fixedFixedDay").value, 10) || 27;
+      var day = parseInt(document.getElementById("fixedFixedDay").value, 10) || 1;
+      var varDate = document.getElementById("fixedVarDate").value || "";
+      var dateType = document.getElementById("fixedDateType").value;
+      var startMonth = document.getElementById("fixedStartMonth").value || getSelectedMonth();
+      if (dateType === "variable" && varDate) {
+        var mappedCycle = mapIsoDateToCycleYM(varDate);
+        if (mappedCycle) startMonth = mappedCycle;
+      }
       state.fixedExpenses.push({
         id: "f_" + Date.now(),
         name: name,
         amount: amount,
         freq: document.getElementById("fixedFreq").value,
-        startMonth: document.getElementById("fixedStartMonth").value || getSelectedMonth(),
-        dateType: document.getElementById("fixedDateType").value,
+        startMonth: startMonth,
+        dateType: dateType,
         fixedDay: Math.min(Math.max(day, 1), 31),
-        varDate: document.getElementById("fixedVarDate").value || "",
+        varDate: varDate,
         half: Number(document.getElementById("fixedHalf").value)
       });
       document.getElementById("fixedName").value = "";
       document.getElementById("fixedAmount").value = "";
       document.getElementById("fixedVarDate").value = "";
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function addInstallment() {
@@ -2034,7 +2183,7 @@
       var startInstallment = parseInt(document.getElementById("instStartInstallment").value, 10) || 1;
       var startMonth = document.getElementById("instStartMonth").value || getSelectedMonth();
       var dateType = document.getElementById("instDateType").value;
-      var day = parseInt(document.getElementById("instFixedDay").value, 10) || 27;
+      var day = parseInt(document.getElementById("instFixedDay").value, 10) || 1;
       var varDate = document.getElementById("instVarDate").value || "";
       var half = Number(document.getElementById("instHalf").value);
 
@@ -2045,6 +2194,10 @@
       if (startInstallment < 1 || startInstallment > total) {
         alert("La rata di partenza deve essere compresa tra 1 e il totale.");
         return;
+      }
+      if (dateType === "variable" && varDate) {
+        var mappedCycle = mapIsoDateToCycleYM(varDate);
+        if (mappedCycle) startMonth = mappedCycle;
       }
 
       state.installments.push({
@@ -2065,15 +2218,17 @@
       document.getElementById("instTotal").value = "";
       document.getElementById("instStartInstallment").value = "1";
       document.getElementById("instVarDate").value = "";
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function deleteItem(collection, id) {
       if (editingId === id) editingId = null;
       state[collection] = state[collection].filter(function(x) { return x.id !== id; });
-      saveState();
+      saveState(true);
       renderAll();
+      pushToDrive(false);
     }
 
     function exportData() {
@@ -2095,9 +2250,10 @@
           var parsed = JSON.parse(reader.result);
           editingId = null;
           applyParsedState(parsed);
-          saveState();
+          saveState(true);
           syncIncomeInputsForSelectedMonth();
           renderAll();
+          pushToDrive(false);
           alert("Backup importato correttamente.");
         } catch (e) {
           alert("File JSON non valido.");
@@ -2144,7 +2300,7 @@
     toggleDateInputs("inst");
     syncIncomeInputsForSelectedMonth();
     renderAll();
-    pullFromDrive(false);
+    pullFromDrive(false, true);
   </script>
 </body>
 </html>
