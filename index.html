@@ -348,6 +348,16 @@
       margin-bottom: 12px;
     }
 
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col-grid { grid-template-columns: 1fr; }
+    }
+
     .field {
       display: flex;
       flex-direction: column;
@@ -600,7 +610,12 @@
       border: 1.5px solid #99f6e4;
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .transfer-highlight.p2 {
+      background: linear-gradient(135deg, #faf5ff 0%, #eff6ff 100%);
+      border-color: #d8b4fe;
     }
 
     .transfer-total-row {
@@ -612,9 +627,13 @@
     }
 
     .transfer-total-amount {
-      font-size: 1.65rem;
+      font-size: 1.5rem;
       font-weight: 900;
       color: #047857;
+    }
+
+    .transfer-total-amount.p2 {
+      color: #7e22ce;
     }
 
     .transfer-row-item {
@@ -817,7 +836,7 @@
 
       <div class="card accent-fam">
         <div class="section-title">
-          <h2>Bonifico di Giroconto da Effettuare</h2>
+          <h2>Bonifici di Giroconto del Ciclo</h2>
           <span class="badge ok" id="girocontoBadge">Ciclo 2026-12</span>
         </div>
         <div id="girocontoSummaryBox"></div>
@@ -829,6 +848,7 @@
           <span class="badge">Stipendio + Assegno</span>
         </div>
         <div id="half1Summary"></div>
+        <div id="girocontoPeriod1Inline" style="margin-top:10px;"></div>
         <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 1º periodo</h3>
         <div id="varInputsHalf1"></div>
         <div class="period-subsection">
@@ -847,6 +867,7 @@
           <span class="badge h2">Stipendio Rosaria</span>
         </div>
         <div id="half2Summary"></div>
+        <div id="girocontoPeriod2Inline" style="margin-top:10px;"></div>
         <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 2º periodo</h3>
         <div id="varInputsHalf2"></div>
         <div class="period-subsection">
@@ -1149,7 +1170,7 @@
           <h2>Conti di Addebito</h2>
           <span class="badge">Comuni &amp; Personali</span>
         </div>
-        <p class="help-text">Configura i conti disponibili per l'addebito delle spese. I conti marcati come <strong>Personale Fabio</strong> vengono rilevati per calcolare le spese comuni addebitate sul tuo conto.</p>
+        <p class="help-text">Configura i conti disponibili per l'addebito delle spese. Le spese comuni marcate su <strong>Personale Fabio</strong> vengono sommate automaticamente al bonifico del rispettivo periodo (1º o 2º).</p>
         <div class="form-grid" style="margin-top:10px;">
           <div class="field">
             <label>Nome conto</label>
@@ -1170,53 +1191,98 @@
 
       <div class="card accent-fam">
         <div class="section-title">
-          <h2>Divisione Residuo &amp; Rimanenza Famiglia</h2>
+          <h2>Quote di Divisione per 1º e 2º Periodo</h2>
         </div>
-        <p class="help-text">Scegli se ripartire il residuo netto in percentuale oppure assegnando importi fissi a Fabio e Rosaria: la differenza resta come fondo utile per la famiglia.</p>
+        <p class="help-text">Imposta due quote di divisione separate per il 1º periodo (stipendio Fabio) e per il 2º periodo (stipendio Rosaria), scegliendo tra percentuale o importo manuale.</p>
 
-        <div class="form-grid" style="margin-top:10px;">
-          <div class="field">
-            <label>Modalità di divisione</label>
-            <select id="splitMode" onchange="toggleSplitModeFields()">
-              <option value="percent">Percentuale (%)</option>
-              <option value="fixed">Importi manuali (€)</option>
-            </select>
+        <div class="two-col-grid" style="margin-top:10px;">
+          <div class="period-subsection">
+            <div class="period-subhead">
+              <span>1º Periodo (dal 15 al 26)</span>
+              <span class="badge">Bonifico 1</span>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Modalità 1º periodo</label>
+              <select id="splitMode1" onchange="toggleSplitModeFields()">
+                <option value="percent">Percentuale (%)</option>
+                <option value="fixed">Importi manuali (€)</option>
+              </select>
+            </div>
+            <div id="splitPercentFields1" class="form-grid">
+              <div class="field">
+                <label>Quota Fabio 1º (%)</label>
+                <input type="number" min="0" max="100" step="0.1" id="splitFabioPct1" />
+              </div>
+              <div class="field">
+                <label>Quota Rosaria 1º (%)</label>
+                <input type="number" min="0" max="100" step="0.1" id="splitRosariaPct1" />
+              </div>
+            </div>
+            <div id="splitFixedFields1" class="form-grid" style="display:none;">
+              <div class="field">
+                <label>Importo Fabio 1º (€)</label>
+                <input type="number" min="0" step="0.01" id="splitFabioAmt1" placeholder="450.00" />
+              </div>
+              <div class="field">
+                <label>Importo Rosaria 1º (€)</label>
+                <input type="number" min="0" step="0.01" id="splitRosariaAmt1" placeholder="650.00" />
+              </div>
+            </div>
+          </div>
+
+          <div class="period-subsection">
+            <div class="period-subhead">
+              <span>2º Periodo (dal 27 al 14)</span>
+              <span class="badge h2">Bonifico 2</span>
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label>Modalità 2º periodo</label>
+              <select id="splitMode2" onchange="toggleSplitModeFields()">
+                <option value="percent">Percentuale (%)</option>
+                <option value="fixed">Importi manuali (€)</option>
+              </select>
+            </div>
+            <div id="splitPercentFields2" class="form-grid">
+              <div class="field">
+                <label>Quota Fabio 2º (%)</label>
+                <input type="number" min="0" max="100" step="0.1" id="splitFabioPct2" />
+              </div>
+              <div class="field">
+                <label>Quota Rosaria 2º (%)</label>
+                <input type="number" min="0" max="100" step="0.1" id="splitRosariaPct2" />
+              </div>
+            </div>
+            <div id="splitFixedFields2" class="form-grid" style="display:none;">
+              <div class="field">
+                <label>Importo Fabio 2º (€)</label>
+                <input type="number" min="0" step="0.01" id="splitFabioAmt2" placeholder="450.00" />
+              </div>
+              <div class="field">
+                <label>Importo Rosaria 2º (€)</label>
+                <input type="number" min="0" step="0.01" id="splitRosariaAmt2" placeholder="650.00" />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div id="splitPercentFields" class="form-grid">
-          <div class="field">
-            <label>Quota Fabio (%)</label>
-            <input type="number" min="0" max="100" step="0.1" id="splitFabioPct" />
-          </div>
-          <div class="field">
-            <label>Quota Rosaria (%)</label>
-            <input type="number" min="0" max="100" step="0.1" id="splitRosariaPct" />
-          </div>
-        </div>
-
-        <div id="splitFixedFields" class="form-grid" style="display:none;">
-          <div class="field">
-            <label>Importo per Fabio (€)</label>
-            <input type="number" min="0" step="0.01" id="splitFabioAmt" placeholder="450.00" />
-          </div>
-          <div class="field">
-            <label>Importo per Rosaria (€)</label>
-            <input type="number" min="0" step="0.01" id="splitRosariaAmt" placeholder="650.00" />
-          </div>
-        </div>
-
-        <button type="button" class="btn btn-fam" onclick="saveSplitConfig()">Salva Regola Divisione</button>
+        <button type="button" class="btn btn-fam" style="margin-top:8px;" onclick="saveSplitConfig()">Salva Quote 1º e 2º Periodo</button>
         <div class="split-box" id="configSplitPreview"></div>
       </div>
 
       <div class="card accent-amber">
         <div class="section-title">
-          <h2>Dettaglio Bonifico di Giroconto</h2>
+          <h2>Dettaglio dei 2 Bonifici di Giroconto</h2>
           <span class="badge warn" id="girocontoTabBadge">2026-12</span>
         </div>
-        <p class="help-text">Formula base: <strong>Quota Fabio + Quota Rosaria + Spese comuni su conto personale Fabio</strong>. Puoi aggiungere voci manuali o spuntare/rimuovere qualsiasi voce per il ciclo attivo.</p>
+        <p class="help-text">Ogni bonifico somma automaticamente <strong>Quota Fabio + Quota Rosaria + Spese comuni del periodo sul conto personale Fabio</strong>. Puoi aggiungere voci extra o spuntare/escludere singole voci.</p>
         <div class="form-grid" style="margin-top:10px;">
+          <div class="field">
+            <label>Periodo del bonifico</label>
+            <select id="extraGiroHalf">
+              <option value="1">1º Periodo (Stipendio Fabio)</option>
+              <option value="2">2º Periodo (Stipendio Rosaria)</option>
+            </select>
+          </div>
           <div class="field">
             <label>Descrizione voce aggiuntiva</label>
             <input type="text" id="extraGiroDesc" placeholder="Es. Rimborso spesa extra" />
@@ -1227,7 +1293,7 @@
           </div>
         </div>
         <button type="button" class="btn btn-amber" onclick="addExtraGirocontoItem()">+ Aggiungi Voce al Bonifico</button>
-        <div id="girocontoEditorBox" style="margin-top:10px;"></div>
+        <div id="girocontoEditorBox" style="margin-top:12px;"></div>
       </div>
 
       <div class="card accent-h1">
@@ -1284,7 +1350,7 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v14";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v15";
     var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
@@ -1332,11 +1398,8 @@
       },
       extraIncomes: [],
       split: {
-        mode: "percent",
-        fabioPct: 50,
-        rosariaPct: 50,
-        fabioAmt: 450,
-        rosariaAmt: 650
+        period1: { mode: "percent", fabioPct: 50, rosariaPct: 50, fabioAmt: 450, rosariaAmt: 650 },
+        period2: { mode: "percent", fabioPct: 50, rosariaPct: 50, fabioAmt: 450, rosariaAmt: 650 }
       },
       variableExpenses: [
         { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 15, half: 1, accountId: "acc_shared", isCommon: true },
@@ -1643,14 +1706,30 @@
       return Object.keys(history).length ? history : cloneObj(defaultState.monthlyIncomeHistory);
     }
 
+    function normalizePeriodRule(rawRule, fallback) {
+      var r = rawRule || {};
+      var fb = fallback || { mode: "percent", fabioPct: 50, rosariaPct: 50, fabioAmt: 450, rosariaAmt: 650 };
+      return {
+        mode: r.mode || fb.mode,
+        fabioPct: Number(r.fabioPct !== undefined ? r.fabioPct : fb.fabioPct),
+        rosariaPct: Number(r.rosariaPct !== undefined ? r.rosariaPct : (r.compagnaPct !== undefined ? r.compagnaPct : fb.rosariaPct)),
+        fabioAmt: Number(r.fabioAmt !== undefined ? r.fabioAmt : fb.fabioAmt),
+        rosariaAmt: Number(r.rosariaAmt !== undefined ? r.rosariaAmt : (r.compagnaAmt !== undefined ? r.compagnaAmt : fb.rosariaAmt))
+      };
+    }
+
     function normalizeSplit(rawSplit) {
       var s = rawSplit || {};
-      return {
+      var legacy = {
         mode: s.mode || "percent",
         fabioPct: Number(s.fabioPct !== undefined ? s.fabioPct : 50),
         rosariaPct: Number(s.rosariaPct !== undefined ? s.rosariaPct : (s.compagnaPct !== undefined ? s.compagnaPct : 50)),
         fabioAmt: Number(s.fabioAmt !== undefined ? s.fabioAmt : 450),
         rosariaAmt: Number(s.rosariaAmt !== undefined ? s.rosariaAmt : (s.compagnaAmt !== undefined ? s.compagnaAmt : 650))
+      };
+      return {
+        period1: normalizePeriodRule(s.period1, legacy),
+        period2: normalizePeriodRule(s.period2, legacy)
       };
     }
 
@@ -1932,10 +2011,11 @@
       });
     }
 
-    function computeSplit(residual) {
-      if (state.split.mode === "fixed") {
-        var fAmt = Number(state.split.fabioAmt || 0);
-        var rAmt = Number(state.split.rosariaAmt || 0);
+    function computeSplitForRule(residual, rule) {
+      var r = rule || { mode: "percent", fabioPct: 50, rosariaPct: 50, fabioAmt: 450, rosariaAmt: 650 };
+      if (r.mode === "fixed") {
+        var fAmt = Number(r.fabioAmt || 0);
+        var rAmt = Number(r.rosariaAmt || 0);
         return {
           mode: "fixed",
           modeLabel: "Importi manuali",
@@ -1944,8 +2024,8 @@
           familyRemainder: residual - (fAmt + rAmt)
         };
       }
-      var fPct = Number(state.split.fabioPct || 0);
-      var rPct = Number(state.split.rosariaPct || 0);
+      var fPct = Number(r.fabioPct || 0);
+      var rPct = Number(r.rosariaPct || 0);
       var fPayout = residual * (fPct / 100);
       var rPayout = residual * (rPct / 100);
       return {
@@ -1967,38 +2047,31 @@
       return state.girocontoConfig[ym];
     }
 
-    function buildGirocontoEntries(ym, split1, split2, allCycleExpenses) {
+    function buildPeriodGirocontoEntries(ym, periodNum, splitObj, periodExpenses) {
       var cfg = getGirocontoMonthCfg(ym);
       var entries = [];
-
-      var isFixed = state.split.mode === "fixed";
-      var fQuota = isFixed
-        ? Number(state.split.fabioAmt || 0)
-        : (Number(split1.fabio || 0) + Number(split2.fabio || 0));
-      var rQuota = isFixed
-        ? Number(state.split.rosariaAmt || 0)
-        : (Number(split1.rosaria || 0) + Number(split2.rosaria || 0));
+      var pTag = "p" + periodNum + "_";
 
       entries.push({
-        id: "base_fabio_quota",
-        label: "Quota Fabio (" + split1.modeLabel + ")",
-        category: "Quota",
-        amount: fQuota,
+        id: pTag + "fabio_quota",
+        label: "Quota Fabio " + periodNum + "º periodo (" + splitObj.modeLabel + ")",
+        category: "Quota " + periodNum + "º periodo",
+        amount: Number(splitObj.fabio || 0),
         isCustom: false
       });
 
       entries.push({
-        id: "base_rosaria_quota",
-        label: "Quota Rosaria (" + split1.modeLabel + ")",
-        category: "Quota",
-        amount: rQuota,
+        id: pTag + "rosaria_quota",
+        label: "Quota Rosaria " + periodNum + "º periodo (" + splitObj.modeLabel + ")",
+        category: "Quota " + periodNum + "º periodo",
+        amount: Number(splitObj.rosaria || 0),
         isCustom: false
       });
 
-      allCycleExpenses.forEach(function(exp, idx) {
+      periodExpenses.forEach(function(exp, idx) {
         if (isCommonExpense(exp) && isExpenseOnFabioPersonalAccount(exp)) {
           entries.push({
-            id: "common_fabio_" + (exp.id || idx),
+            id: pTag + "common_fabio_" + (exp.id || idx),
             label: exp.name + " (" + getAccountName(exp.accountId) + ")",
             category: "Comune su conto Fabio",
             amount: Number(exp.amount || 0),
@@ -2008,13 +2081,15 @@
       });
 
       cfg.customItems.forEach(function(ci) {
-        entries.push({
-          id: ci.id,
-          label: ci.desc,
-          category: "Aggiunta manuale",
-          amount: Number(ci.amount || 0),
-          isCustom: true
-        });
+        if (Number(ci.half || 1) === Number(periodNum)) {
+          entries.push({
+            id: ci.id,
+            label: ci.desc,
+            category: "Aggiunta manuale",
+            amount: Number(ci.amount || 0),
+            isCustom: true
+          });
+        }
       });
 
       return entries.map(function(ent) {
@@ -2044,16 +2119,18 @@
     }
 
     function addExtraGirocontoItem() {
+      var half = Number(document.getElementById("extraGiroHalf").value || 1);
       var desc = document.getElementById("extraGiroDesc").value.trim();
       var amt = Number(document.getElementById("extraGiroAmt").value || 0);
       if (!desc || !amt) {
-        alert("Inserisci descrizione e importo per la voce del bonifico.");
+        alert("Inserisci periodo, descrizione e importo per la voce del bonifico.");
         return;
       }
       var ym = getSelectedMonth();
       var cfg = getGirocontoMonthCfg(ym);
       cfg.customItems.push({
-        id: "gc_" + Date.now(),
+        id: "gc_" + half + "_" + Date.now(),
+        half: half,
         desc: desc,
         amount: amt
       });
@@ -2114,9 +2191,13 @@
     }
 
     function toggleSplitModeFields() {
-      var mode = document.getElementById("splitMode").value;
-      document.getElementById("splitPercentFields").style.display = mode === "percent" ? "grid" : "none";
-      document.getElementById("splitFixedFields").style.display = mode === "fixed" ? "grid" : "none";
+      var m1 = document.getElementById("splitMode1").value;
+      document.getElementById("splitPercentFields1").style.display = m1 === "percent" ? "grid" : "none";
+      document.getElementById("splitFixedFields1").style.display = m1 === "fixed" ? "grid" : "none";
+
+      var m2 = document.getElementById("splitMode2").value;
+      document.getElementById("splitPercentFields2").style.display = m2 === "percent" ? "grid" : "none";
+      document.getElementById("splitFixedFields2").style.display = m2 === "fixed" ? "grid" : "none";
     }
 
     function toggleDateInputs(prefix) {
@@ -2151,6 +2232,20 @@
         var accBadgeClass = (isCommonExpense(r.raw) && isExpenseOnFabioPersonalAccount(r.raw)) ? "badge alert-acc" : "badge acc";
         return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span><span class="' + accBadgeClass + '">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
       }).join("") + '</div>';
+    }
+
+    function renderPeriodGiroInlineHtml(periodNum, totalAmt, entries) {
+      var isP2 = Number(periodNum) === 2;
+      var detailParts = entries.filter(function(e) { return e.enabled; }).map(function(e) {
+        return e.label + ": <strong>" + fmtEur(e.amount) + "</strong>";
+      });
+      return '<div class="transfer-highlight' + (isP2 ? " p2" : "") + '" style="margin-bottom:0;">' +
+        '<div class="transfer-total-row">' +
+          '<span style="font-size:0.84rem;font-weight:800;">Bonifico giroconto ' + periodNum + 'º periodo</span>' +
+          '<span class="transfer-total-amount' + (isP2 ? " p2" : "") + '">' + fmtEur(totalAmt) + '</span>' +
+        '</div>' +
+        '<p class="help-text" style="margin-top:4px;">' + (detailParts.length ? detailParts.join(" • ") : "Nessuna voce attiva") + '</p>' +
+      '</div>';
     }
 
     function renderChartsHtml(data) {
@@ -2268,11 +2363,9 @@
       var res2 = inc2 - expTotal2;
       var totalRes = res1 + res2;
 
-      var split1 = computeSplit(res1);
-      var split2 = computeSplit(res2);
-      var totalFamilyRemainder = state.split.mode === "fixed"
-        ? (totalRes - (Number(state.split.fabioAmt || 0) + Number(state.split.rosariaAmt || 0)))
-        : (split1.familyRemainder + split2.familyRemainder);
+      var split1 = computeSplitForRule(res1, state.split.period1);
+      var split2 = computeSplitForRule(res2, state.split.period2);
+      var totalFamilyRemainder = split1.familyRemainder + split2.familyRemainder;
 
       var p1Rows = [];
       activeVar1.forEach(function(v) {
@@ -2369,18 +2462,18 @@
       p1Rows.sort(function(a, b) { return a.sortDate.localeCompare(b.sortDate); });
       p2Rows.sort(function(a, b) { return a.sortDate.localeCompare(b.sortDate); });
 
-      var allCycleExpenses = p1Rows.concat(p2Rows).map(function(r) {
-        return {
-          id: r.raw.id,
-          name: r.name,
-          amount: r.amount,
-          accountId: r.raw.accountId,
-          isCommon: r.raw.isCommon
-        };
+      var p1Expenses = p1Rows.map(function(r) {
+        return { id: r.raw.id, name: r.name, amount: r.amount, accountId: r.raw.accountId, isCommon: r.raw.isCommon };
+      });
+      var p2Expenses = p2Rows.map(function(r) {
+        return { id: r.raw.id, name: r.name, amount: r.amount, accountId: r.raw.accountId, isCommon: r.raw.isCommon };
       });
 
-      var giroEntries = buildGirocontoEntries(ym, split1, split2, allCycleExpenses);
-      var giroTotal = sumBy(giroEntries, function(e) { return e.enabled ? e.amount : 0; });
+      var giro1Entries = buildPeriodGirocontoEntries(ym, 1, split1, p1Expenses);
+      var giro2Entries = buildPeriodGirocontoEntries(ym, 2, split2, p2Expenses);
+      var giro1Total = sumBy(giro1Entries, function(e) { return e.enabled ? e.amount : 0; });
+      var giro2Total = sumBy(giro2Entries, function(e) { return e.enabled ? e.amount : 0; });
+      var giroBothTotal = giro1Total + giro2Total;
 
       document.getElementById("topKpis").innerHTML =
         '<div class="kpi-card ' + (res1 >= 0 ? "h1" : "neg-card") + '">' +
@@ -2399,19 +2492,20 @@
           '<div class="kpi-sub">Su residuo totale ' + fmtEur(totalRes) + '</div>' +
         '</div>';
 
-      var giroBreakdown = giroEntries.filter(function(e) { return e.enabled; }).map(function(e) {
-        return e.label + ": <strong>" + fmtEur(e.amount) + "</strong>";
-      }).join(" • ");
-
       document.getElementById("girocontoSummaryBox").innerHTML =
-        '<div class="transfer-highlight">' +
-          '<div class="transfer-total-row">' +
-            '<span style="font-size:0.86rem;font-weight:700;color:#0f172a;">Totale bonifico giroconto attivo</span>' +
-            '<span class="transfer-total-amount">' + fmtEur(giroTotal) + '</span>' +
+        '<div class="two-col-grid">' +
+          '<div class="transfer-highlight" style="margin-bottom:0;">' +
+            '<div class="kpi-label" style="color:#1d4ed8;">1º Bonifico (Stipendio Fabio)</div>' +
+            '<div class="transfer-total-amount" style="margin-top:4px;">' + fmtEur(giro1Total) + '</div>' +
+            '<p class="help-text" style="margin-top:4px;">Quote 1º (' + fmtEur(split1.fabio + split1.rosaria) + ') + Spese comuni conto Fabio 1º</p>' +
           '</div>' +
-          '<p class="help-text" style="margin-top:6px;">' + (giroBreakdown || "Nessuna voce attiva") + '</p>' +
-          '<p class="help-text" style="margin-top:6px;">Per aggiungere o togliere voci al bonifico apri la scheda <strong>Divisione</strong> (sezione <em>Dettaglio Bonifico di Giroconto</em>).</p>' +
-        '</div>';
+          '<div class="transfer-highlight p2" style="margin-bottom:0;">' +
+            '<div class="kpi-label" style="color:#7e22ce;">2º Bonifico (Stipendio Rosaria)</div>' +
+            '<div class="transfer-total-amount p2" style="margin-top:4px;">' + fmtEur(giro2Total) + '</div>' +
+            '<p class="help-text" style="margin-top:4px;">Quote 2º (' + fmtEur(split2.fabio + split2.rosaria) + ') + Spese comuni conto Fabio 2º</p>' +
+          '</div>' +
+        '</div>' +
+        '<p class="help-text" style="margin-top:8px;">Totale combinato dei 2 bonifici nel ciclo: <strong>' + fmtEur(giroBothTotal) + '</strong>. Apri <strong>Divisione</strong> per aggiungere/rimuovere voci o modificare le quote dei due periodi.</p>';
 
       var extra1Text = extraTotal1 > 0 ? " + Extra " + fmtEur(extraTotal1) : "";
       var extra2Text = extraTotal2 > 0 ? " + Extra " + fmtEur(extraTotal2) : "";
@@ -2420,6 +2514,7 @@
         '<div class="item-meta"><span>Entrate: <strong>' + fmtEur(inc1) + '</strong> (Fabio ' + fmtEur(inc.fabio) + ' + Assegno ' + fmtEur(inc.assegno) + extra1Text + ')</span></div>' +
         '<div class="item-meta" style="margin-top:4px;"><span>Fisse: <strong>' + fmtEur(fixedTotal1) + '</strong></span> • <span>Rate: <strong>' + fmtEur(instTotal1) + '</strong></span> • <span>Variabili: <strong>' + fmtEur(varTotal1) + '</strong></span></div>';
 
+      document.getElementById("girocontoPeriod1Inline").innerHTML = renderPeriodGiroInlineHtml(1, giro1Total, giro1Entries);
       document.getElementById("varInputsHalf1").innerHTML = renderVariableInputsHtml(activeVar1, ym);
       document.getElementById("period1CountBadge").textContent = p1Rows.length + (p1Rows.length === 1 ? " voce" : " voci") + " • " + fmtEur(expTotal1);
       document.getElementById("period1ExpensesList").innerHTML = renderPeriodExpenseListHtml(p1Rows, "Nessuna spesa registrata nel 1º periodo.");
@@ -2429,6 +2524,7 @@
         '<div class="item-meta"><span>Entrate: <strong>' + fmtEur(inc2) + '</strong> (Rosaria ' + fmtEur(inc.rosaria) + ' + Altro ' + fmtEur(inc.altro) + extra2Text + ')</span></div>' +
         '<div class="item-meta" style="margin-top:4px;"><span>Fisse: <strong>' + fmtEur(fixedTotal2) + '</strong></span> • <span>Rate: <strong>' + fmtEur(instTotal2) + '</strong></span> • <span>Variabili: <strong>' + fmtEur(varTotal2) + '</strong></span></div>';
 
+      document.getElementById("girocontoPeriod2Inline").innerHTML = renderPeriodGiroInlineHtml(2, giro2Total, giro2Entries);
       document.getElementById("varInputsHalf2").innerHTML = renderVariableInputsHtml(activeVar2, ym);
       document.getElementById("period2CountBadge").textContent = p2Rows.length + (p2Rows.length === 1 ? " voce" : " voci") + " • " + fmtEur(expTotal2);
       document.getElementById("period2ExpensesList").innerHTML = renderPeriodExpenseListHtml(p2Rows, "Nessuna spesa registrata nel 2º periodo.");
@@ -2468,7 +2564,7 @@
       renderIncomeTab(ym, inc);
       renderExpensesTab(ym);
       renderInstallmentsTab(ym);
-      renderSplitTab(ym, res1, split1, giroEntries, giroTotal);
+      renderSplitTab(ym, res1, split1, res2, split2, giro1Entries, giro1Total, giro2Entries, giro2Total);
     }
 
     function renderVariableInputsHtml(list, ym) {
@@ -2618,49 +2714,73 @@
       }).join("");
     }
 
-    function renderSplitTab(ym, res1, split1, giroEntries, giroTotal) {
+    function renderGiroEditorListHtml(ym, entries) {
+      return '<div class="item-list">' + entries.map(function(ent) {
+        var delBtn = ent.isCustom
+          ? '<button type="button" class="btn-del" onclick="removeCustomGirocontoItem(\'' + ym + '\', \'' + ent.id + '\')">Rimuovi</button>'
+          : "";
+        return '<div class="transfer-row-item">' +
+          '<div class="transfer-row-left">' +
+            '<input type="checkbox"' + (ent.enabled ? " checked" : "") + ' onchange="toggleGirocontoItem(\'' + ym + '\', \'' + ent.id + '\', this.checked)" />' +
+            '<div class="item-info">' +
+              '<span class="item-title">' + escapeHtml(ent.label) + '</span>' +
+              '<div class="item-meta"><span class="badge done">' + escapeHtml(ent.category) + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-right">' +
+            '<span class="amount-tag">' + fmtEur(ent.amount) + '</span>' +
+            delBtn +
+          '</div>' +
+        '</div>';
+      }).join("") + '</div>';
+    }
+
+    function renderSplitTab(ym, res1, split1, res2, split2, giro1Entries, giro1Total, giro2Entries, giro2Total) {
       document.getElementById("accountsList").innerHTML = (state.accounts || []).map(function(acc) {
         var tLabel = ACCOUNT_TYPE_LABELS[acc.type] || acc.type;
         return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(acc.name) + '</span><div class="item-meta"><span class="badge acc">' + escapeHtml(tLabel) + '</span></div></div><div class="item-right"><button type="button" class="btn-del" onclick="deleteAccount(\'' + acc.id + '\')">Elimina</button></div></div></div>';
       }).join("");
 
-      document.getElementById("splitMode").value = state.split.mode || "percent";
-      document.getElementById("splitFabioPct").value = state.split.fabioPct;
-      document.getElementById("splitRosariaPct").value = state.split.rosariaPct;
-      document.getElementById("splitFabioAmt").value = state.split.fabioAmt;
-      document.getElementById("splitRosariaAmt").value = state.split.rosariaAmt;
+      var p1Rule = state.split.period1 || defaultState.split.period1;
+      var p2Rule = state.split.period2 || defaultState.split.period2;
+
+      document.getElementById("splitMode1").value = p1Rule.mode;
+      document.getElementById("splitFabioPct1").value = p1Rule.fabioPct;
+      document.getElementById("splitRosariaPct1").value = p1Rule.rosariaPct;
+      document.getElementById("splitFabioAmt1").value = p1Rule.fabioAmt;
+      document.getElementById("splitRosariaAmt1").value = p1Rule.rosariaAmt;
+
+      document.getElementById("splitMode2").value = p2Rule.mode;
+      document.getElementById("splitFabioPct2").value = p2Rule.fabioPct;
+      document.getElementById("splitRosariaPct2").value = p2Rule.rosariaPct;
+      document.getElementById("splitFabioAmt2").value = p2Rule.fabioAmt;
+      document.getElementById("splitRosariaAmt2").value = p2Rule.rosariaAmt;
+
       document.getElementById("autoSyncDrive").checked = autoSyncDrive;
       toggleSplitModeFields();
 
       document.getElementById("configSplitPreview").innerHTML =
-        '<div class="item-title" style="font-size:0.9rem;">Anteprima 1º periodo (ciclo ' + ym + ' • ' + getCycleRangeLabel(ym) + ')</div>' +
-        '<p class="help-text">Residuo netto <strong>' + fmtEur(res1) + '</strong> → Fabio <strong>' + fmtEur(split1.fabio) + '</strong> • Rosaria <strong>' + fmtEur(split1.rosaria) + '</strong> • Rimanenza Famiglia: <strong class="' + (split1.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split1.familyRemainder) + '</strong>.</p>';
+        '<div class="item-title" style="font-size:0.9rem;">Anteprima divisione (ciclo ' + ym + ' • ' + getCycleRangeLabel(ym) + ')</div>' +
+        '<p class="help-text"><strong>1º periodo</strong> (residuo ' + fmtEur(res1) + '): Fabio ' + fmtEur(split1.fabio) + ' • Rosaria ' + fmtEur(split1.rosaria) + ' • Famiglia <strong class="' + (split1.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split1.familyRemainder) + '</strong></p>' +
+        '<p class="help-text" style="margin-top:4px;"><strong>2º periodo</strong> (residuo ' + fmtEur(res2) + '): Fabio ' + fmtEur(split2.fabio) + ' • Rosaria ' + fmtEur(split2.rosaria) + ' • Famiglia <strong class="' + (split2.familyRemainder >= 0 ? "pos" : "neg") + '">' + fmtEur(split2.familyRemainder) + '</strong></p>';
 
       var editorHtml =
-        '<div class="transfer-highlight">' +
-          '<div class="transfer-total-row">' +
-            '<span style="font-size:0.86rem;font-weight:700;">Bonifico totale calcolato (' + ym + ')</span>' +
-            '<span class="transfer-total-amount">' + fmtEur(giroTotal) + '</span>' +
+        '<div class="two-col-grid">' +
+          '<div class="period-subsection" style="margin-top:0;">' +
+            '<div class="transfer-highlight">' +
+              '<div class="kpi-label" style="color:#1d4ed8;">1º Bonifico (Stipendio Fabio)</div>' +
+              '<div class="transfer-total-amount" style="margin-top:4px;">' + fmtEur(giro1Total) + '</div>' +
+            '</div>' +
+            renderGiroEditorListHtml(ym, giro1Entries) +
           '</div>' +
-        '</div>' +
-        '<div class="item-list">' + giroEntries.map(function(ent) {
-          var delBtn = ent.isCustom
-            ? '<button type="button" class="btn-del" onclick="removeCustomGirocontoItem(\'' + ym + '\', \'' + ent.id + '\')">Rimuovi</button>'
-            : "";
-          return '<div class="transfer-row-item">' +
-            '<div class="transfer-row-left">' +
-              '<input type="checkbox"' + (ent.enabled ? " checked" : "") + ' onchange="toggleGirocontoItem(\'' + ym + '\', \'' + ent.id + '\', this.checked)" />' +
-              '<div class="item-info">' +
-                '<span class="item-title">' + escapeHtml(ent.label) + '</span>' +
-                '<div class="item-meta"><span class="badge done">' + escapeHtml(ent.category) + '</span></div>' +
-              '</div>' +
+          '<div class="period-subsection" style="margin-top:0;">' +
+            '<div class="transfer-highlight p2">' +
+              '<div class="kpi-label" style="color:#7e22ce;">2º Bonifico (Stipendio Rosaria)</div>' +
+              '<div class="transfer-total-amount p2" style="margin-top:4px;">' + fmtEur(giro2Total) + '</div>' +
             '</div>' +
-            '<div class="item-right">' +
-              '<span class="amount-tag">' + fmtEur(ent.amount) + '</span>' +
-              delBtn +
-            '</div>' +
-          '</div>';
-        }).join("") + '</div>';
+            renderGiroEditorListHtml(ym, giro2Entries) +
+          '</div>' +
+        '</div>';
 
       document.getElementById("girocontoEditorBox").innerHTML = editorHtml;
     }
@@ -2716,18 +2836,31 @@
     }
 
     function saveSplitConfig() {
-      var mode = document.getElementById("splitMode").value;
-      var fabioPct = Number(document.getElementById("splitFabioPct").value || 0);
-      var rosariaPct = Number(document.getElementById("splitRosariaPct").value || 0);
-      var fabioAmt = Number(document.getElementById("splitFabioAmt").value || 0);
-      var rosariaAmt = Number(document.getElementById("splitRosariaAmt").value || 0);
+      var p1 = {
+        mode: document.getElementById("splitMode1").value,
+        fabioPct: Number(document.getElementById("splitFabioPct1").value || 0),
+        rosariaPct: Number(document.getElementById("splitRosariaPct1").value || 0),
+        fabioAmt: Number(document.getElementById("splitFabioAmt1").value || 0),
+        rosariaAmt: Number(document.getElementById("splitRosariaAmt1").value || 0)
+      };
+      var p2 = {
+        mode: document.getElementById("splitMode2").value,
+        fabioPct: Number(document.getElementById("splitFabioPct2").value || 0),
+        rosariaPct: Number(document.getElementById("splitRosariaPct2").value || 0),
+        fabioAmt: Number(document.getElementById("splitFabioAmt2").value || 0),
+        rosariaAmt: Number(document.getElementById("splitRosariaAmt2").value || 0)
+      };
 
-      if (mode === "percent" && (fabioPct + rosariaPct) > 100) {
-        alert("La somma delle percentuali non può superare il 100%.");
+      if (p1.mode === "percent" && (p1.fabioPct + p1.rosariaPct) > 100) {
+        alert("La somma delle percentuali del 1º periodo non può superare il 100%.");
+        return;
+      }
+      if (p2.mode === "percent" && (p2.fabioPct + p2.rosariaPct) > 100) {
+        alert("La somma delle percentuali del 2º periodo non può superare il 100%.");
         return;
       }
 
-      state.split = { mode: mode, fabioPct: fabioPct, rosariaPct: rosariaPct, fabioAmt: fabioAmt, rosariaAmt: rosariaAmt };
+      state.split = { period1: p1, period2: p2 };
       saveState(true);
       renderAll();
       pushToDrive(false);
