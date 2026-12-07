@@ -1202,7 +1202,7 @@
           </div>
           <div class="field">
             <label>Importo per Rosaria (€)</label>
-            <input type="number" min="0" step="0.01" id="splitRosariaAmt" placeholder="850.00" />
+            <input type="number" min="0" step="0.01" id="splitRosariaAmt" placeholder="650.00" />
           </div>
         </div>
 
@@ -1336,7 +1336,7 @@
         fabioPct: 50,
         rosariaPct: 50,
         fabioAmt: 450,
-        rosariaAmt: 850
+        rosariaAmt: 650
       },
       variableExpenses: [
         { id: "v1", name: "Octopus / Luce & Gas", freq: "monthly", startMonth: "2026-12", dateType: "fixed_day", fixedDay: 15, half: 1, accountId: "acc_shared", isCommon: true },
@@ -1650,7 +1650,7 @@
         fabioPct: Number(s.fabioPct !== undefined ? s.fabioPct : 50),
         rosariaPct: Number(s.rosariaPct !== undefined ? s.rosariaPct : (s.compagnaPct !== undefined ? s.compagnaPct : 50)),
         fabioAmt: Number(s.fabioAmt !== undefined ? s.fabioAmt : 450),
-        rosariaAmt: Number(s.rosariaAmt !== undefined ? s.rosariaAmt : (s.compagnaAmt !== undefined ? s.compagnaAmt : 850))
+        rosariaAmt: Number(s.rosariaAmt !== undefined ? s.rosariaAmt : (s.compagnaAmt !== undefined ? s.compagnaAmt : 650))
       };
     }
 
@@ -1937,6 +1937,7 @@
         var fAmt = Number(state.split.fabioAmt || 0);
         var rAmt = Number(state.split.rosariaAmt || 0);
         return {
+          mode: "fixed",
           modeLabel: "Importi manuali",
           fabio: fAmt,
           rosaria: rAmt,
@@ -1948,6 +1949,7 @@
       var fPayout = residual * (fPct / 100);
       var rPayout = residual * (rPct / 100);
       return {
+        mode: "percent",
         modeLabel: fPct + "% Fabio / " + rPct + "% Rosaria",
         fabio: fPayout,
         rosaria: rPayout,
@@ -1969,8 +1971,13 @@
       var cfg = getGirocontoMonthCfg(ym);
       var entries = [];
 
-      var fQuota = Number(split1.fabio || 0) + Number(split2.fabio || 0);
-      var rQuota = Number(split1.rosaria || 0) + Number(split2.rosaria || 0);
+      var isFixed = state.split.mode === "fixed";
+      var fQuota = isFixed
+        ? Number(state.split.fabioAmt || 0)
+        : (Number(split1.fabio || 0) + Number(split2.fabio || 0));
+      var rQuota = isFixed
+        ? Number(state.split.rosariaAmt || 0)
+        : (Number(split1.rosaria || 0) + Number(split2.rosaria || 0));
 
       entries.push({
         id: "base_fabio_quota",
@@ -2263,7 +2270,9 @@
 
       var split1 = computeSplit(res1);
       var split2 = computeSplit(res2);
-      var totalFamilyRemainder = split1.familyRemainder + split2.familyRemainder;
+      var totalFamilyRemainder = state.split.mode === "fixed"
+        ? (totalRes - (Number(state.split.fabioAmt || 0) + Number(state.split.rosariaAmt || 0)))
+        : (split1.familyRemainder + split2.familyRemainder);
 
       var p1Rows = [];
       activeVar1.forEach(function(v) {
