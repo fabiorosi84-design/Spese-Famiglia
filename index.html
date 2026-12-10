@@ -174,6 +174,40 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
+    .overview-subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .overview-subtabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .ov-subtab-btn {
+      background: transparent;
+      color: #475569;
+      border: none;
+      padding: 9px 8px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ov-subtab-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .ov-subpanel { display: none; }
+    .ov-subpanel.active { display: block; }
+
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -311,6 +345,18 @@
     .badge.done { background: #e2e8f0; color: #475569; }
     .badge.acc { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
     .badge.alert-acc { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    .expense-icon-chip {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
 
     .sub-tabs {
       display: grid;
@@ -475,6 +521,13 @@
       gap: 4px;
       min-width: 0;
       flex: 1 1 200px;
+    }
+
+    .item-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
     .item-title {
@@ -845,77 +898,92 @@
 
   <main>
     <section id="tab-overview" class="tab-panel active">
-      <div class="kpi-grid" id="topKpis"></div>
-
-      <div class="card accent-fam">
-        <div class="section-title">
-          <h2>Bonifici di Giroconto del Ciclo</h2>
-          <span class="badge ok" id="girocontoBadge">Ciclo 2026-12</span>
-        </div>
-        <div id="girocontoSummaryBox"></div>
+      <div class="overview-subtabs" role="tablist" aria-label="Sottosezioni Panoramica">
+        <button type="button" class="ov-subtab-btn active" data-ovtab="ov-summary">Residui &amp; Bonifici</button>
+        <button type="button" class="ov-subtab-btn" data-ovtab="ov-half1">1ª Metà</button>
+        <button type="button" class="ov-subtab-btn" data-ovtab="ov-half2">2ª Metà</button>
+        <button type="button" class="ov-subtab-btn" data-ovtab="ov-all">Uscite del Mese</button>
       </div>
 
-      <div class="card accent-h1">
-        <div class="section-title">
-          <h2>1ª Metà (dal 15 al 26) — Fabio</h2>
-          <span class="badge">Stipendio + Assegno</span>
-        </div>
-        <div id="half1Summary"></div>
-        <div id="girocontoPeriod1Inline" style="margin-top:10px;"></div>
-        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 1º periodo</h3>
-        <div id="varInputsHalf1"></div>
-        <div class="period-subsection">
-          <div class="period-subhead">
-            <span>Elenco completo spese 1º periodo</span>
-            <span class="badge" id="period1CountBadge">0 voci</span>
+      <div id="ov-summary" class="ov-subpanel active">
+        <div class="kpi-grid" id="topKpis"></div>
+
+        <div class="card accent-fam">
+          <div class="section-title">
+            <h2>Bonifici di Giroconto del Ciclo</h2>
+            <span class="badge ok" id="girocontoBadge">Ciclo 2026-12</span>
           </div>
-          <div id="period1ExpensesList"></div>
+          <div id="girocontoSummaryBox"></div>
         </div>
-        <div class="split-box" id="splitHalf1"></div>
-      </div>
 
-      <div class="card accent-h2">
-        <div class="section-title">
-          <h2>2ª Metà (dal 27 al 14 succ.) — Rosaria</h2>
-          <span class="badge h2">Stipendio Rosaria</span>
-        </div>
-        <div id="half2Summary"></div>
-        <div id="girocontoPeriod2Inline" style="margin-top:10px;"></div>
-        <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 2º periodo</h3>
-        <div id="varInputsHalf2"></div>
-        <div class="period-subsection">
-          <div class="period-subhead">
-            <span>Elenco completo spese 2º periodo</span>
-            <span class="badge h2" id="period2CountBadge">0 voci</span>
+        <div class="card">
+          <div class="section-title">
+            <h3>Grafici di Analisi del Ciclo</h3>
+            <span class="badge done" id="chartsCycleBadge">2026-12</span>
           </div>
-          <div id="period2ExpensesList"></div>
+          <div class="charts-grid" id="chartsContainer"></div>
         </div>
-        <div class="split-box" id="splitHalf2"></div>
       </div>
 
-      <div class="card">
-        <div class="section-title">
-          <h3>Grafici di Analisi del Ciclo</h3>
-          <span class="badge done" id="chartsCycleBadge">2026-12</span>
+      <div id="ov-half1" class="ov-subpanel">
+        <div class="card accent-h1">
+          <div class="section-title">
+            <h2>1ª Metà (dal 15 al 26) — Fabio</h2>
+            <span class="badge">Stipendio + Assegno</span>
+          </div>
+          <div id="half1Summary"></div>
+          <div id="girocontoPeriod1Inline" style="margin-top:10px;"></div>
+          <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 1º periodo</h3>
+          <div id="varInputsHalf1"></div>
+          <div class="period-subsection">
+            <div class="period-subhead">
+              <span>Elenco completo spese 1º periodo</span>
+              <span class="badge" id="period1CountBadge">0 voci</span>
+            </div>
+            <div id="period1ExpensesList"></div>
+          </div>
+          <div class="split-box" id="splitHalf1"></div>
         </div>
-        <div class="charts-grid" id="chartsContainer"></div>
       </div>
 
-      <div class="card">
-        <div class="section-title">
-          <h3>Riepilogo completo uscite del ciclo</h3>
-          <span class="badge done" id="detailMonthBadge">2026-12</span>
+      <div id="ov-half2" class="ov-subpanel">
+        <div class="card accent-h2">
+          <div class="section-title">
+            <h2>2ª Metà (dal 27 al 14 succ.) — Rosaria</h2>
+            <span class="badge h2">Stipendio Rosaria</span>
+          </div>
+          <div id="half2Summary"></div>
+          <div id="girocontoPeriod2Inline" style="margin-top:10px;"></div>
+          <h3 style="font-size:0.9rem;margin:14px 0 8px;">Spese variabili &amp; date addebito del 2º periodo</h3>
+          <div id="varInputsHalf2"></div>
+          <div class="period-subsection">
+            <div class="period-subhead">
+              <span>Elenco completo spese 2º periodo</span>
+              <span class="badge h2" id="period2CountBadge">0 voci</span>
+            </div>
+            <div id="period2ExpensesList"></div>
+          </div>
+          <div class="split-box" id="splitHalf2"></div>
         </div>
-        <div class="filter-bar" id="overviewFilters">
-          <button type="button" class="filter-btn active" data-sort="date_asc" onclick="setOverviewSort('date_asc')">Data ↑</button>
-          <button type="button" class="filter-btn" data-sort="date_desc" onclick="setOverviewSort('date_desc')">Data ↓</button>
-          <button type="button" class="filter-btn" data-sort="amount_desc" onclick="setOverviewSort('amount_desc')">Importo ↓</button>
-          <button type="button" class="filter-btn" data-sort="amount_asc" onclick="setOverviewSort('amount_asc')">Importo ↑</button>
-          <button type="button" class="filter-btn" data-half="all" onclick="setOverviewHalf('all')">Tutte</button>
-          <button type="button" class="filter-btn" data-half="1" onclick="setOverviewHalf('1')">1º Periodo</button>
-          <button type="button" class="filter-btn" data-half="2" onclick="setOverviewHalf('2')">2º Periodo</button>
+      </div>
+
+      <div id="ov-all" class="ov-subpanel">
+        <div class="card">
+          <div class="section-title">
+            <h3>Riepilogo completo uscite del ciclo</h3>
+            <span class="badge done" id="detailMonthBadge">2026-12</span>
+          </div>
+          <div class="filter-bar" id="overviewFilters">
+            <button type="button" class="filter-btn active" data-sort="date_asc" onclick="setOverviewSort('date_asc')">Data ↑</button>
+            <button type="button" class="filter-btn" data-sort="date_desc" onclick="setOverviewSort('date_desc')">Data ↓</button>
+            <button type="button" class="filter-btn" data-sort="amount_desc" onclick="setOverviewSort('amount_desc')">Importo ↓</button>
+            <button type="button" class="filter-btn" data-sort="amount_asc" onclick="setOverviewSort('amount_asc')">Importo ↑</button>
+            <button type="button" class="filter-btn" data-half="all" onclick="setOverviewHalf('all')">Tutte</button>
+            <button type="button" class="filter-btn" data-half="1" onclick="setOverviewHalf('1')">1º Periodo</button>
+            <button type="button" class="filter-btn" data-half="2" onclick="setOverviewHalf('2')">2º Periodo</button>
+          </div>
+          <div id="monthExpensesDetail"></div>
         </div>
-        <div id="monthExpensesDetail"></div>
       </div>
     </section>
 
@@ -1349,7 +1417,7 @@
   <nav class="bottom-nav" aria-label="Menu principale">
     <button type="button" class="nav-item active" data-tab="tab-overview">
       <span class="icon">📊</span>
-      <span>Ciclo</span>
+      <span>Panoramica</span>
     </button>
     <button type="button" class="nav-item" data-tab="tab-income">
       <span class="icon">💶</span>
@@ -1370,7 +1438,7 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v16";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v17";
     var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
@@ -1451,6 +1519,25 @@
         }
       }
     };
+
+    function getExpenseIcon(name, kind) {
+      var s = String(name || "").toLowerCase();
+      if (s.indexOf("luce") !== -1 || s.indexOf("gas") !== -1 || s.indexOf("octopus") !== -1 || s.indexOf("energia") !== -1) return "⚡";
+      if (s.indexOf("acqua") !== -1 || s.indexOf("idrico") !== -1) return "💧";
+      if (s.indexOf("internet") !== -1 || s.indexOf("fibra") !== -1 || s.indexOf("fastweb") !== -1 || s.indexOf("telecom") !== -1 || s.indexOf("wind") !== -1 || s.indexOf("telefono") !== -1 || s.indexOf("ricaric") !== -1) return "📶";
+      if (s.indexOf("assicur") !== -1 || s.indexOf("polizza") !== -1 || s.indexOf("rc") !== -1) return "🛡️";
+      if (s.indexOf("auto") !== -1 || s.indexOf("c3") !== -1 || s.indexOf("aircross") !== -1 || s.indexOf("unipol") !== -1 || s.indexOf("carburante") !== -1 || s.indexOf("benzina") !== -1) return "🚗";
+      if (s.indexOf("prestito") !== -1 || s.indexOf("mutuo") !== -1 || s.indexOf("finanzi") !== -1 || s.indexOf("equitalia") !== -1) return "🏦";
+      if (s.indexOf("casa") !== -1 || s.indexOf("affitto") !== -1 || s.indexOf("condomini") !== -1) return "🏠";
+      if (s.indexOf("asciug") !== -1 || s.indexOf("lavapav") !== -1 || s.indexOf("robott") !== -1 || s.indexOf("stampante") !== -1 || s.indexOf("pc") !== -1) return "🛒";
+      if (kind === "installment") return "💳";
+      if (kind === "fixed") return "📌";
+      return "🧾";
+    }
+
+    function renderExpenseIconChip(name, kind) {
+      return '<span class="expense-icon-chip" aria-hidden="true">' + getExpenseIcon(name, kind) + '</span>';
+    }
 
     function addMonthsToYM(ym, addMonths) {
       var p = ym.split("-");
@@ -2335,7 +2422,7 @@
       return '<div class="item-list">' + rows.map(function(r) {
         var accBadgeClass = (isCommonExpense(r.raw) && isExpenseOnFabioPersonalAccount(r.raw)) ? "badge alert-acc" : "badge acc";
         var provBadge = r.statusBadgeHtml || "";
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + provBadge + '<span class="' + accBadgeClass + '">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(r.name, r.kind) + '<span class="item-title">' + escapeHtml(r.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + provBadge + '<span class="' + accBadgeClass + '">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
       }).join("") + '</div>';
     }
 
@@ -2478,6 +2565,7 @@
         var vInfo = getEffectiveVariableInfo(v, ym);
         p1Rows.push({
           raw: v,
+          kind: "variable",
           halfNum: 1,
           half: "1º Periodo",
           halfClass: "",
@@ -2493,6 +2581,7 @@
       fixed1.forEach(function(f) {
         p1Rows.push({
           raw: f,
+          kind: "fixed",
           halfNum: 1,
           half: "1º Periodo",
           halfClass: "",
@@ -2508,6 +2597,7 @@
       instActive1.forEach(function(x) {
         p1Rows.push({
           raw: x.item,
+          kind: "installment",
           halfNum: 1,
           half: "1º Periodo",
           halfClass: "",
@@ -2527,6 +2617,7 @@
         var vInfo = getEffectiveVariableInfo(v, ym);
         p2Rows.push({
           raw: v,
+          kind: "variable",
           halfNum: 2,
           half: "2º Periodo",
           halfClass: "h2",
@@ -2542,6 +2633,7 @@
       fixed2.forEach(function(f) {
         p2Rows.push({
           raw: f,
+          kind: "fixed",
           halfNum: 2,
           half: "2º Periodo",
           halfClass: "h2",
@@ -2557,6 +2649,7 @@
       instActive2.forEach(function(x) {
         p2Rows.push({
           raw: x.item,
+          kind: "installment",
           halfNum: 2,
           half: "2º Periodo",
           halfClass: "h2",
@@ -2668,7 +2761,7 @@
 
       document.getElementById("monthExpensesDetail").innerHTML = rows.length
         ? '<div class="item-list">' + rows.map(function(r) {
-            return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(r.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + (r.statusBadgeHtml || "") + '<span class="badge acc">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
+            return '<div class="item-block"><div class="item-row"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(r.name, r.kind) + '<span class="item-title">' + escapeHtml(r.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(r.dateLabel) + '</span><span class="badge ' + r.halfClass + '">' + r.half + '</span><span class="badge warn">' + escapeHtml(r.type) + '</span>' + (r.statusBadgeHtml || "") + '<span class="badge acc">' + escapeHtml(r.accountName) + '</span></div></div><div class="amount-tag">' + fmtEur(r.amount) + '</div></div></div>';
           }).join("") + '</div>'
         : '<p class="help-text">Nessuna uscita configurata per questo filtro.</p>';
 
@@ -2700,7 +2793,7 @@
           '</select>';
 
         return '<div class="' + cardClass + '">' +
-          '<div class="var-input-top"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta">' + freqBadge + stBadge + accBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + vInfo.amount + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>' +
+          '<div class="var-input-top"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(v.name, "variable") + '<span class="item-title">' + escapeHtml(v.name) + '</span></div><div class="item-meta">' + freqBadge + stBadge + accBadge + '</div></div><input type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="' + vInfo.amount + '" onchange="updateMonthlyVariable(\'' + ym + '\', \'' + v.id + '\', this.value)" /></div>' +
           '<div class="var-date-row"><div>' + dateControl + '</div>' + statusControl + '</div>' +
         '</div>';
       }).join("");
@@ -2805,7 +2898,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(v.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(v, ym, dtVal)) + '</span><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span><span class="badge acc">' + escapeHtml(getAccountName(v.accountId)) + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(v.name, "variable") + '<span class="item-title">' + escapeHtml(v.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(v, ym, dtVal)) + '</span><span class="badge ' + (v.half == 2 ? "h2" : "") + '">' + (v.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge warn">' + (FREQ_LABELS[v.freq] || "Mensile") + '</span><span class="badge acc">' + escapeHtml(getAccountName(v.accountId)) + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><button type="button" class="btn-edit" onclick="startEdit(\'' + v.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'variableExpenses\',\'' + v.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("fixedConfigList").innerHTML = state.fixedExpenses.map(function(f) {
@@ -2831,7 +2924,7 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(f.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(f, ym, f.varDate)) + '</span><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span><span class="badge acc">' + escapeHtml(getAccountName(f.accountId)) + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(f.name, "fixed") + '<span class="item-title">' + escapeHtml(f.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(f, ym, f.varDate)) + '</span><span class="badge ' + (f.half == 2 ? "h2" : "") + '">' + (f.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge warn">' + (FREQ_LABELS[f.freq] || "Mensile") + '</span><span class="badge acc">' + escapeHtml(getAccountName(f.accountId)) + '</span>' + (active ? '<span class="badge ok">Attiva nel ciclo</span>' : '<span class="badge done">Non attiva</span>') + '</div></div><div class="item-right"><span class="amount-tag">' + fmtEur(f.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + f.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'fixedExpenses\',\'' + f.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
 
       document.getElementById("instConfigList").innerHTML = state.installments.map(function(i) {
@@ -2857,14 +2950,14 @@
           '</div>'
         ) : "";
 
-        return '<div class="item-block"><div class="item-row"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge acc">' + escapeHtml(getAccountName(i.accountId)) + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (ciclo ' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
+        return '<div class="item-block"><div class="item-row"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(i.name, "installment") + '<span class="item-title">' + escapeHtml(i.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge acc">' + escapeHtml(getAccountName(i.accountId)) + '</span><span>Partenza rata ' + i.startInstallment + '/' + i.total + ' (ciclo ' + i.startMonth + ')</span></div></div><div class="item-right"><span class="amount-tag">' + fmtEur(i.amount) + '</span><button type="button" class="btn-edit" onclick="startEdit(\'' + i.id + '\')">Modifica</button><button type="button" class="btn-del" onclick="deleteItem(\'installments\',\'' + i.id + '\')">Elimina</button></div></div>' + editForm + '</div>';
       }).join("");
     }
 
     function renderInstallmentsTab(ym) {
       document.getElementById("installmentsStatusList").innerHTML = state.installments.map(function(i) {
         var info = getInstallmentForMonth(i, ym);
-        return '<div class="item-block" style="padding:11px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><span class="item-title">' + escapeHtml(i.name) + '</span><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge acc">' + escapeHtml(getAccountName(i.accountId)) + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
+        return '<div class="item-block" style="padding:11px 12px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="item-info"><div class="item-title-line">' + renderExpenseIconChip(i.name, "installment") + '<span class="item-title">' + escapeHtml(i.name) + '</span></div><div class="item-meta"><span class="badge date">' + escapeHtml(formatChargeDate(i, ym, i.varDate)) + '</span><span class="badge ' + (i.half == 2 ? "h2" : "") + '">' + (i.half == 1 ? "1º Periodo" : "2º Periodo") + '</span><span class="badge acc">' + escapeHtml(getAccountName(i.accountId)) + '</span><span class="badge ' + (info.active ? "ok" : "done") + '">' + info.status + '</span></div></div><div class="amount-tag">' + (info.active ? fmtEur(i.amount) : "0,00 €") + '</div></div><div class="progress-wrap"><div class="progress-bar" style="width:' + info.pct + '%"></div></div></div>';
       }).join("");
     }
 
@@ -3190,6 +3283,15 @@
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
         window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".ov-subtab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".ov-subtab-btn").forEach(function(b) { b.classList.remove("active"); });
+        document.querySelectorAll(".ov-subpanel").forEach(function(p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.ovtab).classList.add("active");
       });
     });
 
