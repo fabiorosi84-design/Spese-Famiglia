@@ -224,6 +224,9 @@
       padding: 14px 16px;
       color: #fff;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .kpi-card.h1 { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
@@ -249,6 +252,34 @@
       font-size: 0.78rem;
       opacity: 0.9;
       margin-top: 4px;
+    }
+
+    .kpi-net-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .kpi-net-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .kpi-net-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-top: 1px;
+    }
+
+    .kpi-net-sub {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      margin-top: 2px;
     }
 
     .card {
@@ -926,6 +957,8 @@
       </div>
 
       <div id="ov-half1" class="ov-subpanel">
+        <div id="half1TopKpiCard" style="margin-bottom:14px;"></div>
+
         <div class="card accent-h1">
           <div class="section-title">
             <h2>1ª Metà (dal 15 al 26) — Fabio</h2>
@@ -947,6 +980,8 @@
       </div>
 
       <div id="ov-half2" class="ov-subpanel">
+        <div id="half2TopKpiCard" style="margin-bottom:14px;"></div>
+
         <div class="card accent-h2">
           <div class="section-title">
             <h2>2ª Metà (dal 27 al 14 succ.) — Rosaria</h2>
@@ -1438,7 +1473,7 @@
   </nav>
 
   <script>
-    var STORAGE_KEY = "famiglia_spese_bimensili_v17";
+    var STORAGE_KEY = "famiglia_spese_bimensili_v18";
     var AUTOSYNC_KEY = "famiglia_spese_autosync_drive";
     var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIdNqjTRuJG2KT4WR6bH1e0LYtPsnokIQMNyl7SSIIIkAQJlaaJ042bxnuOhjVCD2U/exec";
     var START_YM = "2026-12";
@@ -2415,6 +2450,26 @@
       return tot;
     }
 
+    function renderPeriodKpiCardHtml(periodNum, incTot, expTot, residual, giroTotal) {
+      var isP2 = Number(periodNum) === 2;
+      var netAfterGiro = residual - giroTotal;
+      var cardTone = residual < 0 ? "neg-card" : (isP2 ? "h2" : "h1");
+      var titleText = isP2 ? "Residuo 2º Periodo (dal 27 al 14)" : "Residuo 1º Periodo (dal 15)";
+      var netLabelText = "Al netto del " + periodNum + "º bonifico (" + fmtEur(giroTotal) + ")";
+      return '<div class="kpi-card ' + cardTone + '">' +
+        '<div>' +
+          '<div class="kpi-label">' + titleText + '</div>' +
+          '<div class="kpi-value">' + fmtEur(residual) + '</div>' +
+          '<div class="kpi-sub">Entrate ' + fmtEur(incTot) + ' − Uscite ' + fmtEur(expTot) + '</div>' +
+        '</div>' +
+        '<div class="kpi-net-box">' +
+          '<div class="kpi-net-label">' + netLabelText + '</div>' +
+          '<div class="kpi-net-value">' + fmtEur(netAfterGiro) + '</div>' +
+          '<div class="kpi-net-sub">' + fmtEur(residual) + ' − ' + fmtEur(giroTotal) + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
     function renderPeriodExpenseListHtml(rows, emptyMsg) {
       if (!rows.length) {
         return '<p class="help-text">' + emptyMsg + '</p>';
@@ -2557,7 +2612,6 @@
 
       var split1 = computeSplitForRule(res1, state.split.period1);
       var split2 = computeSplitForRule(res2, state.split.period2);
-      var totalFamilyRemainder = split1.familyRemainder + split2.familyRemainder;
 
       var p1Rows = [];
       activeVar1.forEach(function(v) {
@@ -2679,22 +2733,30 @@
       var giro2Total = sumBy(giro2Entries, function(e) { return e.enabled ? e.amount : 0; });
       var giroBothTotal = giro1Total + giro2Total;
 
-      document.getElementById("topKpis").innerHTML =
-        '<div class="kpi-card ' + (res1 >= 0 ? "h1" : "neg-card") + '">' +
-          '<div class="kpi-label">Residuo 1º Periodo (dal 15)</div>' +
-          '<div class="kpi-value">' + fmtEur(res1) + '</div>' +
-          '<div class="kpi-sub">Entrate ' + fmtEur(inc1) + ' − Uscite ' + fmtEur(expTotal1) + '</div>' +
-        '</div>' +
-        '<div class="kpi-card ' + (res2 >= 0 ? "h2" : "neg-card") + '">' +
-          '<div class="kpi-label">Residuo 2º Periodo (dal 27 al 14)</div>' +
-          '<div class="kpi-value">' + fmtEur(res2) + '</div>' +
-          '<div class="kpi-sub">Entrate ' + fmtEur(inc2) + ' − Uscite ' + fmtEur(expTotal2) + '</div>' +
-        '</div>' +
-        '<div class="kpi-card ' + (totalFamilyRemainder >= 0 ? "fam" : "neg-card") + '">' +
-          '<div class="kpi-label">Rimanenza Famiglia (' + cycleRange + ')</div>' +
-          '<div class="kpi-value">' + fmtEur(totalFamilyRemainder) + '</div>' +
-          '<div class="kpi-sub">Su residuo totale ' + fmtEur(totalRes) + '</div>' +
+      var netRes1 = res1 - giro1Total;
+      var netRes2 = res2 - giro2Total;
+      var totalNetFamilyRemainder = netRes1 + netRes2;
+
+      var card1Html = renderPeriodKpiCardHtml(1, inc1, expTotal1, res1, giro1Total);
+      var card2Html = renderPeriodKpiCardHtml(2, inc2, expTotal2, res2, giro2Total);
+
+      var card3Html =
+        '<div class="kpi-card ' + (totalNetFamilyRemainder >= 0 ? "fam" : "neg-card") + '">' +
+          '<div>' +
+            '<div class="kpi-label">Rimanenza Famiglia (' + cycleRange + ')</div>' +
+            '<div class="kpi-value">' + fmtEur(totalRes) + '</div>' +
+            '<div class="kpi-sub">Residuo 1º ' + fmtEur(res1) + ' + Residuo 2º ' + fmtEur(res2) + '</div>' +
+          '</div>' +
+          '<div class="kpi-net-box">' +
+            '<div class="kpi-net-label">Al netto dei bonifici (' + fmtEur(giroBothTotal) + ')</div>' +
+            '<div class="kpi-net-value">' + fmtEur(totalNetFamilyRemainder) + '</div>' +
+            '<div class="kpi-net-sub">Netto 1º ' + fmtEur(netRes1) + ' + Netto 2º ' + fmtEur(netRes2) + '</div>' +
+          '</div>' +
         '</div>';
+
+      document.getElementById("topKpis").innerHTML = card1Html + card2Html + card3Html;
+      document.getElementById("half1TopKpiCard").innerHTML = card1Html;
+      document.getElementById("half2TopKpiCard").innerHTML = card2Html;
 
       document.getElementById("girocontoSummaryBox").innerHTML =
         '<div class="two-col-grid">' +
